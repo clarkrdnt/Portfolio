@@ -54,7 +54,8 @@ The header downloads the résumé. The home and contact sections offer email cop
 
 ## OJT application materials
 
-- `public/Clark-Ardiente-Resume.pdf` and `public/Clark-Ardiente-QA.pdf` are one-page downloads. Their source is `scripts/application_pdfs.py`. Run it from the project root with Python, ReportLab and the Windows Arial fonts. These PDFs are static assets and the Vite build does not require Python.
+- Export the two-page résumé from the private Word master in `profiles/Clark-Ardiente-Resume.docx` to `public/Clark-Ardiente-Resume.pdf`. Keep the Word file out of Git. Check both pages, the contact details and the embedded links before publishing.
+- To regenerate the one-page QA report at `public/Clark-Ardiente-QA.pdf`, run `py -3 scripts/application_pdfs.py` from the project root with ReportLab and Windows Arial fonts. The script only writes the QA report. Vite serves both PDFs as static files and requires no Python.
 - AeroDrop’s [team test commit](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) documents the case counts. The separate QA report records eight checks on this portfolio. It is a dated snapshot. Verify new results and update the source before changing the report date or results.
 
 To rerun the QA sample with Chrome, use the following command.

@@ -1,4 +1,4 @@
-"""Run from the repository root with Python, ReportLab and Arial (Windows)."""
+"""Generate the QA sample only. The résumé is exported separately from Word."""
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -27,7 +27,7 @@ def start(suffix, title):
     y = height - 59
 
 
-def text(value, size=10.5, font="Regular", color=gray, left=x, right=False, link=None):
+def text(value, size=10.5, font="Regular", color=gray, left=x, right=False):
     length = pdfmetrics.stringWidth(value, font, size)
     if right:
         left = width - x - length
@@ -35,17 +35,12 @@ def text(value, size=10.5, font="Regular", color=gray, left=x, right=False, link
     page.setFont(font, size)
     page.setFillColor(color)
     page.drawString(left, y, value)
-    if link:
-        page.linkURL(link, (left, y-2, left+length, y+size), relative=0)
 
 
-def paragraph(value, size=10.5, leading=16, bullet=False):
+def paragraph(value, size=10.5, leading=16):
     global y
-    pad = 12 if bullet else 0
-    if bullet:
-        text("•", size, "Bold", blue)
-    for line in simpleSplit(value, "Regular", size, w-pad):
-        text(line, size, left=x+pad)
+    for line in simpleSplit(value, "Regular", size, w):
+        text(line, size)
         y -= leading
 
 
@@ -62,76 +57,6 @@ def section(value):
     rule()
     y -= 25
 
-
-def project(title, tech, repo):
-    global y
-    text(title, 11.5, "Bold", blue, link="https://github.com/"+repo)
-    text(tech, 10, right=True)
-    y -= 16
-
-
-start("Resume", "OJT résumé")
-text(name, 24, "Bold", ink)
-text("clarkrdnt.github.io/Portfolio", 10.5, "Bold", blue, right=True,
-     link="https://clarkrdnt.github.io/Portfolio/#home")
-y -= 23
-text("Software development and QA  /  OJT applicant", 12, "Bold", blue)
-text("Cebu, Philippines", right=True)
-y -= 21
-for pos, label, url in [
-    (x, "krvlc.rdnt@gmail.com", "mailto:krvlc.rdnt@gmail.com"),
-    (170, "(+63) 949-350-9967", "tel:+639493509967"),
-    (289, "github.com/clarkrdnt", "https://github.com/clarkrdnt"),
-    (410, "linkedin.com/in/clarkrdnt", "https://www.linkedin.com/in/clarkrdnt/"),
-]:
-    text(label, 10, color=blue, left=pos, link=url)
-y -= 23
-paragraph("BSIT student seeking an OJT placement in software development or quality assurance. I build web and mobile apps, connect sensors to software, and test how features work together.")
-section("Education")
-text("BS in Information Technology", 11, "Bold", ink)
-text("Expected graduation · AY 2026–2027", 10, right=True)
-y -= 16
-paragraph("University of Cebu Lapu-Lapu and Mandaue (UCLM)   ·   Dean’s List, third year")
-section("Project experience")
-project("AeroDrop  /  Flutter development and QA", "Flutter, Dart, Supabase, PostgreSQL", "Rzenz/AeroDrop")
-paragraph("Developed account features with the team building a campus ordering and drone delivery app.", bullet=True)
-paragraph("Contributed to a team suite of 142 unit and 34 integration test cases across mobile and web. Participated in alpha and user acceptance testing.", bullet=True)
-y -= 13
-project("SafeDegrees  /  Firmware and mobile development", "ESP32, DS18B20, Flutter, Bluetooth", "Rzenz/SafeDegrees")
-paragraph("Connected a waterproof sensor to an ESP32 and Flutter app to warn users when water is too hot or cold. Added spoken alerts over Bluetooth.", bullet=True)
-paragraph("Implemented local device discovery with a cloud fallback, an Android widget, and PDF history exports.", bullet=True)
-y -= 13
-project("SynithAI  /  Web development", "React, Express, Neon PostgreSQL, Gemini, Stripe", "VanquishVoid/SynithAI")
-paragraph("Connected the React player to a Node.js API and helped implement sign-in and account storage.", bullet=True)
-paragraph("Used Gemini to suggest tracks by mood and integrated Stripe into the payment flow.", bullet=True)
-y -= 13
-text("Additional technical work", 11, "Bold", ink)
-y -= 16
-paragraph("Automated browser checks with Robot Framework and SeleniumLibrary, analyzed data in Python, and built a Java console application to manage orders and receipts.", bullet=True)
-section("Technical skills")
-for label, desc in [
-    ("Development", "Flutter, Dart, React, TypeScript, JavaScript, Python, Java, C++, HTML, CSS"),
-    ("Quality assurance", "Robot Framework, SeleniumLibrary, integration testing, defect reporting"),
-    ("APIs and data", "Node.js, Express, FastAPI, Flask, SQL, PostgreSQL, Supabase, Neon"),
-    ("Devices and tools", "ESP32, Arduino, MQTT, Wokwi, Git, GitHub, Vite, Figma"),
-]:
-    text(label, 10.4, "Bold", ink)
-    text(desc, 10.3, left=x+108)
-    y -= 16
-section("Training and assessments")
-for title, date in [
-    ("Test of Practical Competency in IT (TOPCIT), Level 2", "Jul 2026"),
-    ("Cisco training · CCNA: Switching, Routing, and Wireless Essentials", "Feb 2026"),
-    ("Cisco Networking Essentials", "Apr 2023"),
-    ("Cisco Introduction to Cybersecurity", "Mar 2023"),
-]:
-    text(title)
-    text(date, right=True)
-    y -= 16
-section("Languages")
-text("Bisaya (native), English (basic), Tagalog (basic)")
-print("Resume baseline", y)
-page.save()
 
 # Snapshot of the eight-case Playwright run documented in the README.
 start("QA", "Portfolio QA report")
