@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:03.143
+SafeDegrees warns people who have trouble feeling when
+
+00:00:03.143 --> 00:00:06.075
+water is too hot or too cold.
+
+00:00:06.225 --> 00:00:09.632
+A waterproof probe measures the water temperature.
+
+00:00:09.632 --> 00:00:13.783
+An ESP32 sends each reading to the app.
+
+00:00:13.933 --> 00:00:18.139
+The phone shows the current reading and the range you set.
+
+00:00:18.139 --> 00:00:21.116
+Here, the water is within that range.
+
+00:00:21.266 --> 00:00:25.694
+When the water gets too hot, the phone sounds an alarm.
+
+00:00:25.694 --> 00:00:29.616
+A paired Bluetooth speaker can also announce the warning.
+
+00:00:29.766 --> 00:00:32.630
+The history screen shows when the temperature crossed
+
+00:00:32.630 --> 00:00:35.783
+a limit, and when it returned to normal.
+
+00:00:35.933 --> 00:00:39.642
+Our team demonstrated the prototype alongside a web dashboard,
+
+00:00:39.642 --> 00:00:43.616
+so people could follow the readings from a laptop.

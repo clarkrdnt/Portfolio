@@ -1,0 +1,98 @@
+import { animateSlide, showPhotos, swipe } from "./photos";
+export function setupMedia(gallery: HTMLElement) {
+  const slides = gallery.querySelectorAll<HTMLElement>(".slide");
+  const thumbs = gallery.querySelectorAll<HTMLButtonElement>(".thumbs button");
+  const video = gallery.querySelector("video")!;
+  const [caption, count] = gallery.querySelectorAll(".caption span");
+  const watch = gallery.querySelector<HTMLButtonElement>(".watch")!;
+  const last = slides.length - 1;
+  let index = 0;
+
+  function select(i: number, direction = Math.sign(i - index)) {
+    const next = (i + slides.length) % slides.length;
+    if (next !== last) video.pause();
+    else if (!video.src) {
+      video.poster = video.dataset.poster!;
+      video.preload = "metadata";
+      video.src = video.dataset.src!;
+    }
+    if (index === next) return;
+    slides[index].hidden = true;
+    thumbs[index].setAttribute("aria-pressed", "false");
+    index = next;
+    slides[index].hidden = false;
+    if (index !== last) animateSlide(slides[index], direction);
+    const strip = thumbs[index].parentElement!;
+    if (strip.scrollWidth > strip.clientWidth) {
+      const thumb = thumbs[index].getBoundingClientRect(),
+        row = strip.getBoundingClientRect();
+      if (thumb.left < row.left || thumb.right > row.right)
+        strip.scrollLeft +=
+          thumb.left - row.left - (row.width - thumb.width) / 2;
+    }
+    thumbs[index].setAttribute("aria-pressed", "true");
+    caption.textContent = slides[index].dataset.caption!;
+    count.textContent = `${index + 1} / ${slides.length}`;
+    gallery.classList.toggle("video-mode", index === last);
+    watch.querySelector("span")!.textContent =
+      index === last ? "Back to photos" : "Watch explainer";
+  }
+
+  const viewer = gallery.querySelector<HTMLElement>(".viewer")!;
+  const expand = gallery.querySelector<HTMLButtonElement>(".expand")!;
+  function open() {
+    showPhotos(slides, index, select, expand);
+  }
+  expand.onclick = open;
+  for (const slide of slides) {
+    if (slide.contains(video)) continue;
+    slide.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      open();
+    };
+  }
+  swipe(
+    viewer,
+    () => (index === last ? null : slides[index]),
+    (by) => select(index + by, by),
+  );
+  thumbs.forEach((thumb, i) => (thumb.onclick = () => select(i)));
+  gallery.querySelector<HTMLButtonElement>(".prev")!.onclick = () =>
+    select(index - 1);
+  gallery.querySelector<HTMLButtonElement>(".next")!.onclick = () =>
+    select(index + 1);
+  gallery.addEventListener("keydown", (e) => {
+    if (
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.target === video ||
+      !["ArrowLeft", "ArrowRight"].includes(e.key)
+    )
+      return;
+    e.preventDefault();
+    select(index + (e.key === "ArrowLeft" ? -1 : 1));
+    thumbs[index].focus();
+  });
+  watch.onclick = () => {
+    if (index === last) {
+      select(0);
+      return;
+    }
+    select(last);
+    video.focus({ preventScroll: true });
+    video.scrollIntoView({ block: "nearest" });
+    void video.play().catch(() => {
+      /* Native controls remain available. */
+    });
+  };
+  video.onplay = () => {
+    for (const other of document.querySelectorAll("video"))
+      if (other !== video) other.pause();
+  };
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) video.pause();
+  }).observe(gallery);
+}

@@ -1,0 +1,33 @@
+{
+  "name": "clark-portfolio",
+  "version": "1.0.0",
+  "description": "Software development and QA portfolio of Lurinylle Clark B. Ardiente",
+  "scripts": {
+    "dev": "vite",
+    "share": "node scripts/share.mjs",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node scripts/verify-pages.mjs",
+    "preview:pages": "vite preview --mode pages --host 127.0.0.1 --port 5185 --strictPort",
+    "test:pages": "node scripts/check-preview.mjs",
+    "preview": "vite preview",
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clarkrdnt/Portfolio.git"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "gsap": "^3.15.1",
+    "lucide": "^1.95.0"
+  },
+  "private": true
+}

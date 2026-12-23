@@ -1,2 +1,91 @@
-# Portfolio
-About me &amp; what I build.
+# Lurinylle Clark B. Ardiente · Software development & QA
+
+[Portfolio](https://clarkrdnt.github.io/Portfolio/#home) · [Résumé](public/Clark-Ardiente-Resume.pdf) · [QA report](public/Clark-Ardiente-QA.pdf)
+
+![I build software, prototype hardware, and test both.](public/share.jpg)
+
+I’m a BSIT student at the University of Cebu Lapu-Lapu and Mandaue. I’m looking for an OJT placement in software development or QA in Cebu or remotely.
+
+| Team project | My work |
+| --- | --- |
+| [AeroDrop](https://github.com/Rzenz/AeroDrop) | Flutter account features and contributions to the team's [automated test suite](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) |
+| [SafeDegrees](https://github.com/Rzenz/SafeDegrees) | ESP32 integration, spoken temperature alerts and device discovery |
+| [SynithAI](https://github.com/VanquishVoid/SynithAI) | React player, account storage with Neon PostgreSQL, Gemini recommendations and Stripe payments |
+
+## About this site
+
+A single-page portfolio built with Vite, TypeScript, native HTML dialogs and WebGL 2. Contact lists internship preferences, the public email address and mobile number, a résumé link and social profiles. Email and phone links open the visitor’s apps. There is no form or server submission. Copy email works on localhost or HTTPS.
+
+## Run locally
+
+Use Node 24 or 26 and npm.
+
+```sh
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5174
+```
+
+Open [the development site](http://127.0.0.1:5174/). Vite updates it as files change.
+
+## Build and verify
+
+- `npm run build` checks TypeScript and creates a static `dist/` directory for hosting at a domain root.
+- `npm run preview` serves the production output locally.
+- `npm test` builds the site and runs the Playwright tests against the production preview on port 5175. The tests use installed Google Chrome by default. Set `PW_CHANNEL=msedge` for Edge.
+- The tests cover keyboard navigation, project links, case studies, galleries, playback, animation controls, reduced motion, résumé downloads and email copying.
+
+## Publish on GitHub Pages
+
+1. Run `npm test` and then `npm run build:pages`. Both commands build into `dist/`, so run the Pages build last.
+2. Run `npm run test:pages` to check dynamic media on the Pages build in Chrome. Use `npm run preview:pages` to view [the result locally](http://127.0.0.1:5185/Portfolio/#home). Run `npm run share` before rebuilding if the homepage headline or artwork changes.
+3. Push the reviewed commit to `main`. In [Settings → Pages](https://github.com/clarkrdnt/Portfolio/settings/pages), choose **GitHub Actions** as the source.
+4. In [Actions → Deploy portfolio](https://github.com/clarkrdnt/Portfolio/actions/workflows/pages.yml), select **Run workflow** on `main`. Publication is manual. The workflow verifies the build and uploads only `dist/`.
+5. Confirm the [public homepage](https://clarkrdnt.github.io/Portfolio/#home), [sharing card](https://clarkrdnt.github.io/Portfolio/share.jpg), résumé, QA report and project videos open in a signed-out browser. The direct homepage link skips the intro while keeping replay available.
+
+## Interaction guide
+
+The first home visit in each tab opens with a skippable neutron-star merger. Escape, scrolling or Skip intro immediately reveals the portfolio. Deep links and reduced motion bypass it. Choose **Replay intro** beside the home motion controls (below them on narrow screens) to watch the five-second sequence again without changing your motion preference. The sound button toggles an original stereo rumble and impact. If autoplay is blocked, select **Sound off** to join the soundtrack at the current point. Muting carries over to replays until the page reloads. For a direct link, use [Replay intro](http://127.0.0.1:5174/?intro=1) to see it again.
+
+Use the wheel over the black hole or angle slider, drag sideways, or focus the slider and press arrow keys. The view wraps through 360° with the wheel or a drag. Reset returns to 6°. Manual changes work with Motion off. WebGL 2 is required for the interactive disk. The illustrated merger and sky are artistic interpretations. The distant spiral and ringed planet use cached WebP textures created with the canvas routines in src/galaxy.ts and scripts/planet.ts. Their drift and the shooting stars use the Web Animations API.
+
+Motion off persists across reloads when local storage is available. Low-memory devices and narrow touchscreens use lighter graphics. Set SITE_URL to the public HTTPS origin for absolute share URLs outside Vercel or Netlify.
+
+The header downloads the résumé. The home and contact sections offer email copying. About includes a work process and a timeline with categories. The timeline separates education, team project milestones and training. Project dates are based on the team repositories, not periods of employment. Update both the role line and the linked timeline when revising project information.
+
+## OJT application materials
+
+- `public/Clark-Ardiente-Resume.pdf` and `public/Clark-Ardiente-QA.pdf` are one-page downloads. Their source is `scripts/application_pdfs.py`. Run it from the project root with Python, ReportLab and the Windows Arial fonts. These PDFs are static assets and the Vite build does not require Python.
+- AeroDrop’s [team test commit](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) documents the case counts. The separate QA report records eight checks on this portfolio. It is a dated snapshot. Verify new results and update the source before changing the report date or results.
+
+To rerun the QA sample with Chrome, use the following command.
+
+```sh
+npm test -- --workers=1 -g 'both hero actions|a blocked clipboard|mobile menu is keyboard|no black hole controls|case navigation keeps|the black hole starts still|touch drag on the photo|home shortcuts download'
+```
+
+The project index links to the three projects by name. The summaries show contributions and technologies before the galleries on narrow screens. AeroDrop and SafeDegrees open with the team and prototype photos. Initial section links jump directly to their targets. Later jumps scroll smoothly while motion is enabled.
+
+## Update content
+
+Edit the corresponding card and dialog in `index.html`. Each photograph and screenshot opens in the shared image viewer. Swipe or use the arrow buttons to browse. In the viewer, use the arrow keys at 100% to switch images, + and - to zoom, 0 to fit, and Escape to return. Drag to pan a zoomed image. Keep each case study heading and close button outside the scrolling `.reader-body`. Keep the slides and thumbnails in the same order with the video last. Each slide needs a short data-caption. Update both sets of GitHub and live website links when a deployment moves. Replace the public résumé at `public/Clark-Ardiente-Resume.pdf` with a version suitable for public sharing.
+
+Project videos live under `public/`. The player loads the selected file on demand. The SafeDegrees and SynithAI videos use locally synthesized English narration (Kokoro af_heart for SafeDegrees and am_michael for SynithAI), visible captions and optional WebVTT tracks. All three have English WebVTT tracks and expandable transcripts. Switching to photos, leaving the gallery, or opening a case study pauses the player.
+
+The hero uses a WebGL 2 shader in `src/disk.frag` to render orbiting plasma, a thin inner light ring and a lensed view of the far side of the disk. `src/disk.ts` controls the render loop. `src/rays.ts` precomputes light paths for a distant viewer in a Schwarzschild geometry. The shader samples the first two crossings of a thin disk and approximates the unresolved photon ring. The gas motion, brightness, color and timing are artistic choices. Bright patches circulate in roughly four seconds. The inner disk moves faster than the outer gas, and overlapping strands bow across the shadow as the viewing angle changes. The shader targets up to 60 frames per second. Narrow touchscreens and lower-powered devices use a smaller render target and 600 foreground stars. The shader compiles asynchronously when supported. With reduced motion the disk renders a still frame, and the foreground stars load only when motion is enabled and the hero is visible after the intro. Browsers without WebGL 2 show a still black hole.
+
+`src/sky.ts` draws 1,400 stars (600 on lower-powered devices) from a single point buffer. The vertex shader handles perspective and rotation. The disk and starfield share the shader compiler in `src/program.ts` and rebuild their own resources after a WebGL context is restored. The mobile intro test checks for moving foreground stars and keeps the total decoded production JavaScript below 200 kB.
+
+The Motion control near the bottom of the introduction pauses and resumes the background, black hole, contact galaxy and interaction effects. It follows the system's reduced-motion setting on page load and when the preference changes. `src/effects.ts` uses the Web Animations API to move the nebula and nearer stars independently. `src/galaxy.ts` rotates a cached spiral in a tilted plane, with foreground stars orbiting at different speeds. The canvas stops when it leaves the viewport, and the background pauses when the tab is hidden.
+
+## Sources and credits
+
+- SafeDegrees uses the supplied demo photos and [repository screenshots](https://github.com/Rzenz/SafeDegrees/tree/main/docs/screenshots). Its second slide is an AI-styled illustration based on the prototype photo. The gallery opens on the real device. Both SafeDegrees and AeroDrop have 720px WebP previews and full-size photos for zooming.
+- [SynithAI](https://github.com/VanquishVoid/SynithAI) uses desktop and mobile dashboard screenshots from the local project review.
+- [AeroDrop](https://github.com/Rzenz/AeroDrop) uses the [original app icon](https://github.com/Rzenz/AeroDrop/blob/main/tool/icon/app_icon.png) with the portfolio’s space background and the team presentation photo and explainer from [teammate Erickson Tiu](https://janedoewantsyou.vercel.app/). Project descriptions, technologies and contributions reflect the supplied résumé.
+- The portrait and résumé are based on the provided CV. The résumé uses the same mobile number and email as the contact section and omits the street address.
+- The space background and AeroDrop cover use [Lupus 3, ESO/F. Comeron](https://www.eso.org/public/images/eso1303a/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The wallpaper was converted to WebP, cropped by CSS and darkened for readability. The page links to public/attribution.txt in its document metadata.
+- The black hole is based on the two supplied clips, [NASA Goddard's visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/) and the light path equation in [Eric Bruneton's paper](https://ebruneton.github.io/black_hole_shader/paper.pdf). The static fallback was generated for this site. Foreground stars and the contact galaxy are rendered in code. Icons use Lucide, the GitHub symbol from Simple Icons, and a custom orbit mark. Manrope and Space Grotesk are served locally with their licenses.
+
+### Scroll and pointer motion
+
+The page uses native scrolling. GSAP ScrollTrigger in `src/journey.ts` maps scroll position to the black hole, star layers and contact galaxy, while IntersectionObserver triggers one-time content entrances. Desktop pointers tilt photos and attract primary buttons. When supported, the View Transitions API expands a visible gallery into its case study. Motion off and reduced motion disable these effects. The header line always indicates reading progress.

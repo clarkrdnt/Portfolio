@@ -1,0 +1,281 @@
+import { startJourney } from "./journey";
+
+import { setupOpening } from "./opening";
+import { connectReader, setupEffects, startBackground } from "./effects";
+import { startDisk } from "./disk";
+import { setupMedia } from "./media";
+import { startGalaxy } from "./galaxy";
+import {
+  createIcons,
+  ArrowDown,
+  ArrowRight,
+  RotateCcw,
+  Maximize2,
+  ZoomIn,
+  ZoomOut,
+  CirclePlay,
+  PanelsTopLeft,
+  GitBranch,
+  Database,
+  Cpu,
+  ListChecks,
+  ArrowUp,
+  ArrowUpRight,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  Phone,
+  Menu,
+  X,
+  Pause,
+  Play,
+  Copy,
+  Check,
+} from "lucide";
+
+createIcons({
+  icons: {
+    ArrowDown,
+    ArrowRight,
+    RotateCcw,
+    Maximize2,
+    ZoomIn,
+    ZoomOut,
+    CirclePlay,
+    PanelsTopLeft,
+    GitBranch,
+    Database,
+    Cpu,
+    ListChecks,
+    ArrowUp,
+    ArrowUpRight,
+    Download,
+    ChevronLeft,
+    ChevronRight,
+    Mail,
+    Phone,
+    Menu,
+    X,
+    Pause,
+    Play,
+    Copy,
+    Check,
+  },
+  attrs: { "aria-hidden": "true" },
+});
+
+const nav = document.getElementById("nav")!;
+const menu = document.querySelector<HTMLButtonElement>(".menu")!;
+function toggleMenu(open: boolean) {
+  nav.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", String(open));
+  if (open) nav.querySelector("a")?.focus();
+}
+menu.onclick = () => toggleMenu(!nav.classList.contains("open"));
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target as Node)) toggleMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && nav.classList.contains("open")) {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+const header = document.querySelector("header")!;
+document.addEventListener("focusin", (event) => {
+  if (!header.contains(event.target as Node) && nav.classList.contains("open"))
+    toggleMenu(false);
+});
+matchMedia("(max-width: 760px)").onchange = () => toggleMenu(false);
+const links = Array.from(nav.querySelectorAll("a"));
+const returnTop = document.querySelector<HTMLElement>(".return-top")!;
+function updateNavigation() {
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  const end = scrollY >= distance - 2;
+  const current = end
+    ? links.at(-1)
+    : links.findLast(
+        (link) =>
+          (document.querySelector(link.hash)?.getBoundingClientRect().top ??
+            Infinity) <=
+          innerHeight * 0.38,
+      );
+  if (current && nav.clientWidth) {
+    nav.style.setProperty(
+      "--nav-x",
+      current.offsetLeft + current.offsetWidth / 2 + "px",
+    );
+  }
+  returnTop.hidden =
+    scrollY < innerHeight || end || current?.hash === "#contact";
+  header.classList.toggle("solid", scrollY > 20);
+  header.style.setProperty(
+    "--progress",
+    String(Math.min(1, Math.max(0, scrollY / (distance || 1)))),
+  );
+  for (const link of links) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("resize", updateNavigation);
+// Let the browser position a direct section link before smoothing later jumps.
+window.addEventListener("load", () => {
+  requestAnimationFrame(() => document.documentElement.classList.add("ready"));
+});
+updateNavigation();
+document.fonts.ready.then(updateNavigation);
+for (const button of document.querySelectorAll<HTMLButtonElement>(".study")) {
+  const dialog = document.getElementById(
+    button.getAttribute("aria-controls")!,
+  ) as HTMLDialogElement;
+  const gallery = button
+    .closest("article")!
+    .querySelector<HTMLElement>(".media")!;
+  setupMedia(gallery);
+  connectReader(button, dialog);
+}
+const stopEffects = setupEffects();
+
+const copy = document.querySelector<HTMLButtonElement>(".copy-contact")!;
+const feedback = document.querySelector<HTMLElement>(".email [role=status]")!;
+const email = document.querySelector<HTMLAnchorElement>(
+  '.email a[href^="mailto:"]',
+)!;
+const heroCopy = document.querySelector<HTMLButtonElement>(".copy-hero")!;
+const label = heroCopy.querySelector("span")!;
+let resetTimer: number;
+function resetCopyFeedback() {
+  label.textContent = "Copy email";
+  feedback.textContent = "";
+  copy.classList.remove("copied");
+  heroCopy.classList.remove("copied");
+}
+heroCopy.onclick = copy.onclick = async (event) => {
+  const quick = event.currentTarget === heroCopy;
+  clearTimeout(resetTimer);
+  resetCopyFeedback();
+  try {
+    await navigator.clipboard.writeText(email.textContent!.trim());
+    (quick ? heroCopy : copy).classList.add("copied");
+    if (quick) label.textContent = "Email copied";
+    else feedback.textContent = "Email copied";
+  } catch {
+    const range = document.createRange();
+    if (quick) {
+      email.scrollIntoView({ block: "center" });
+      email.focus({ preventScroll: true });
+    }
+    range.selectNodeContents(email);
+    const selection = getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    feedback.textContent = "Email selected. Copy it from your browser menu.";
+  }
+  resetTimer = window.setTimeout(resetCopyFeedback, 2600);
+};
+
+const galaxy = document.querySelector<HTMLCanvasElement>(".galaxy canvas")!;
+setupOpening();
+document.documentElement.classList.remove("booting");
+const opening = document.querySelector<HTMLDialogElement>(".merger");
+let syncBackground = () => {};
+function initBackground() {
+  syncBackground = startBackground();
+  syncBackground();
+}
+if (opening) window.setTimeout(initBackground, 450);
+else initBackground();
+const syncGalaxy = startGalaxy(galaxy);
+
+// Register the page controls before creating the decorative WebGL contexts.
+const motion = document.querySelector<HTMLButtonElement>(".motion")!;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let syncDisk = () => {};
+let diskStarted = false;
+function initDisk() {
+  if (diskStarted) return;
+  diskStarted = true;
+  syncDisk = startDisk(
+    document.querySelector<HTMLCanvasElement>(".accretion")!,
+  );
+}
+if (opening) {
+  window.setTimeout(initDisk, 1550);
+  opening.addEventListener("close", initDisk, { once: true });
+} else initDisk();
+let skyStarted = false;
+let nearHome = false;
+const skyObserver = new IntersectionObserver(([entry]) => {
+  nearHome = entry.isIntersecting;
+  maybeStartSky();
+});
+skyObserver.observe(document.getElementById("home")!);
+opening?.addEventListener("close", maybeStartSky, { once: true });
+function maybeStartSky() {
+  if (
+    opening?.open ||
+    skyStarted ||
+    !nearHome ||
+    document.documentElement.classList.contains("paused")
+  )
+    return;
+  skyStarted = true;
+  skyObserver.disconnect();
+  loadSky();
+}
+let syncSky: (() => void) | undefined;
+let stopJourney: (() => void) | undefined;
+function setMotion(on: boolean) {
+  stopJourney?.();
+  stopJourney = undefined;
+  document.documentElement.classList.toggle("paused", !on);
+  motion.setAttribute("aria-pressed", String(on));
+  motion.querySelector("span")!.textContent = on ? "Motion on" : "Motion off";
+  motion.title = on ? "Pause animations" : "Resume animations";
+  if (on) maybeStartSky();
+  if (!on) stopEffects();
+  syncGalaxy();
+  syncBackground();
+  syncDisk();
+  syncSky?.();
+  if (on) stopJourney = startJourney();
+}
+const storedPause = () => {
+  try {
+    return localStorage.getItem("portfolio-motion") === "off";
+  } catch {
+    return false;
+  }
+};
+motion.onclick = () => {
+  const enabled = motion.getAttribute("aria-pressed") !== "true";
+  setMotion(enabled);
+  try {
+    if (enabled) localStorage.removeItem("portfolio-motion");
+    else localStorage.setItem("portfolio-motion", "off");
+  } catch {
+    /* Preferences remain local to this page. */
+  }
+};
+motion.hidden = false;
+const applyPreference = () => setMotion(!reduced.matches && !storedPause());
+applyPreference();
+reduced.onchange = applyPreference;
+
+function loadSky() {
+  const canvas = document.querySelector<HTMLCanvasElement>(".space .stars")!;
+  const context = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: false,
+  });
+  if (context) {
+    import("./sky")
+      .then(({ startSky }) => {
+        syncSky = startSky(canvas, context);
+      })
+      .catch(() => canvas.remove());
+  }
+}
