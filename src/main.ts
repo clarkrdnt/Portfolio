@@ -73,7 +73,11 @@ launch.onclick = async () => {
   launch.setAttribute("aria-busy", "true");
   try {
     const { openAssistant } = await import("./assistant");
-    if (!document.querySelector("dialog[open]")) openAssistant();
+    if (!document.querySelector("dialog[open]")) {
+      const dialog = openAssistant();
+      syncDisk();
+      dialog.addEventListener("close", () => syncDisk(), { once: true });
+    }
   } catch {
     launch.querySelector("b")!.textContent = "Retry chat";
     launch.setAttribute("aria-label", "Retry chat");

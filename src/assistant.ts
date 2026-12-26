@@ -7,7 +7,7 @@ import {
   X,
   createElement,
 } from "lucide";
-import { setup } from "./disk";
+import { assistantScene } from "./assistant-scene";
 import {
   answers,
   narrated,
@@ -78,6 +78,7 @@ box.onclick = (e) => {
 };
 
 const audio = new Audio();
+const scene = assistantScene(box, field, audio);
 let enabled = false;
 let narration: AbortController | undefined;
 // Reuse the same Kore rendition for each single card for the life of this tab.
@@ -86,6 +87,7 @@ let retryVoiceAt = 0;
 let lastAnswer: Topic[] = [];
 let audioURL = "";
 function stop() {
+  scene.stop();
   narration?.abort();
   narration = undefined;
   audio.pause();
@@ -107,40 +109,45 @@ async function readAnswer(topics: Topic[]) {
     status.textContent = "Text-only answer";
     return;
   }
+  function unavailable() {
+    if (controller.signal.aborted) return;
+    scene.unavailable();
+    status.textContent = "Kore unavailable · Text only";
+  }
   status.textContent = "Preparing Kore…";
   try {
     if (card === "tests") {
       audio.src = import.meta.env.BASE_URL + "kore-aerodrop-tests.mp3";
-    } else {
-      if (!clip && endpoint && Date.now() >= retryVoiceAt) {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: await verifiedHeaders(
-            "voice",
-            get(".verification"),
-            controller.signal,
-          ),
-          body: JSON.stringify({ speak }),
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(20000),
-          ]),
-        });
-        const result = response.ok ? await response.json() : null;
-        if (controller.signal.aborted) return;
-        if (response.status === 429 || result?.status === 429)
-          retryVoiceAt = Date.now() + 5 * 60_000;
-        if (typeof result?.audio === "string" && result.audio) {
-          const bytes = Uint8Array.from(atob(result.audio), (c) =>
-            c.charCodeAt(0),
-          );
-          clip = new Blob([bytes], { type: "audio/wav" });
-        }
+      scene.recording();
+    } else if (!clip && endpoint && Date.now() >= retryVoiceAt) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: await verifiedHeaders(
+          "voice",
+          get(".verification"),
+          controller.signal,
+        ),
+        body: JSON.stringify({ speak }),
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(20000),
+        ]),
+      });
+      const result = response.ok ? await response.json() : null;
+      if (controller.signal.aborted) return;
+      if (response.status === 429 || result?.status === 429)
+        retryVoiceAt = Date.now() + 5 * 60_000;
+      if (typeof result?.audio === "string" && result.audio) {
+        const bytes = Uint8Array.from(atob(result.audio), (c) =>
+          c.charCodeAt(0),
+        );
+        clip = new Blob([bytes], { type: "audio/wav" });
       }
-      if (!clip) {
-        status.textContent = "Kore unavailable · Text only";
-        return;
-      }
+    }
+    if (controller.signal.aborted) return;
+    if (card !== "tests") {
+      if (!clip) return unavailable();
+      scene.voice(clip, controller.signal);
       audioURL = URL.createObjectURL(clip);
       audio.src = audioURL;
     }
@@ -149,8 +156,7 @@ async function readAnswer(topics: Topic[]) {
     if (card && clip) clips.set(card, clip);
     status.textContent = "Kore speaking";
   } catch {
-    if (!controller.signal.aborted)
-      status.textContent = "Kore unavailable · Text only";
+    unavailable();
   }
 }
 audio.onended = stop;
@@ -169,55 +175,8 @@ voice.onclick = () => {
   else stop();
 };
 
-// Render the same relativistic disk in a small viewport only during chat.
-const canvas = get<HTMLCanvasElement>("canvas");
-let draw: Awaited<ReturnType<typeof setup>>,
-  frame = 0,
-  elapsed = 0,
-  last = 0;
-const cursor = new Float32Array([0.5, 0.5, 0]);
-function tick(now: number) {
-  frame = 0;
-  if (!box.open || document.hidden || !draw || !canvas.clientWidth) return;
-  const paused = document.documentElement.classList.contains("paused");
-  const dt = now - last;
-  if (paused || dt >= 40) {
-    last = now;
-    if (!paused)
-      elapsed +=
-        Math.min(dt, 70) * (box.hasAttribute("data-thinking") ? 0.003 : 0.001);
-    const pulse =
-      !paused && !audio.paused ? Math.sin(audio.currentTime * 14) * 3 : 0;
-    draw(elapsed, cursor, 10 + Math.sin(elapsed * 0.5) * 4 + pulse);
-  }
-  if (!paused) frame = requestAnimationFrame(tick);
-}
-function sync() {
-  cancelAnimationFrame(frame);
-  frame = 0;
-  if (box.open && !document.hidden) frame = requestAnimationFrame(tick);
-}
-async function prepare() {
-  const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
-  if (!gl) return;
-  draw = await setup(gl, true);
-  get(".still").hidden = !!draw;
-  sync();
-}
-canvas.addEventListener("webglcontextlost", (e) => {
-  e.preventDefault();
-  draw = null;
-  get(".still").hidden = false;
-});
-canvas.addEventListener("webglcontextrestored", () => void prepare());
-void prepare().catch(() => {});
-new ResizeObserver(sync).observe(canvas);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
-  sync();
-});
-new MutationObserver(sync).observe(document.documentElement, {
-  attributeFilter: ["class"],
 });
 
 const actions: Record<Target, [string, string]> = {
@@ -380,6 +339,7 @@ async function ask(q: string) {
   request = undefined;
   ready();
   lastAnswer = topics;
+  scene.reply();
   void readAnswer(topics);
   scroll();
   if (reply.offsetHeight > thread.clientHeight)
@@ -411,10 +371,11 @@ reset.onclick = () => {
 };
 box.onclose = () => {
   cancel();
-  sync();
+  scene.close();
 };
 export function openAssistant() {
   for (const video of document.querySelectorAll("video")) video.pause();
   box.showModal();
-  sync();
+  scene.open();
+  return box;
 }

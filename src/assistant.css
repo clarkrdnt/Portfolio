@@ -94,7 +94,7 @@ dialog.unknown {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(#10173100, #080d2044),
+    linear-gradient(#0a123557, #090e2459),
     var(--nebula-image) center/cover;
   mask-image: linear-gradient(transparent, #000 23% 76%, transparent);
 }
@@ -109,19 +109,24 @@ dialog.unknown {
   aspect-ratio: 2.5;
   mask-image: linear-gradient(90deg, transparent, black 15% 85%, transparent);
 }
-.unknown .still {
+.unknown .cosmos .still {
+  transform: translate(-65%, -50%);
   background: var(--horizon-image) 98% center/140% auto no-repeat;
 }
-.unknown .cosmos:after {
+.unknown .still::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 72% 50%, #708cff55, transparent 35%);
-  opacity: 0;
-  transition: opacity 0.24s;
+  background: radial-gradient(
+    circle closest-side at 65% 50%,
+    transparent 73%,
+    rgb(var(--hue, 120 164 255) / 80%) 86%,
+    transparent 117%
+  );
+  opacity: var(--pulse, 0.12);
 }
-.unknown[data-thinking] .cosmos:after {
-  opacity: 1;
+.unknown .cosmos canvas {
+  touch-action: pan-y pinch-zoom;
 }
 .unknown .voice-status {
   pointer-events: none;
@@ -299,7 +304,7 @@ dialog.unknown {
   display: none;
 }
 .unknown[data-chat] .cosmos {
-  height: 94px;
+  height: clamp(94px, calc(38dvh - 153px), 118px);
 }
 .unknown .pending {
   font-size: 13px;
@@ -338,11 +343,33 @@ html:not(.paused) .unknown[open] {
   }
 }
 @media (max-height: 520px) {
-  .unknown .cosmos {
-    display: none;
+  .unknown .cosmos,
+  .unknown[data-chat] .cosmos {
+    height: clamp(50px, 17dvh, 84px);
   }
   .unknown .voice-status {
     position: static;
+  }
+  .unknown:not([data-chat]) .thread {
+    padding: 4px 12px;
+  }
+  .unknown .hello small {
+    display: none;
+  }
+  .unknown .hello h3 {
+    max-width: none;
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+  .unknown .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .unknown .choices button {
+    min-height: 44px;
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 5px 9px;
   }
   .unknown .topline {
     padding-block: 2px;
@@ -364,5 +391,11 @@ html:not(.paused) .unknown[open] {
   }
   .unknown .foot {
     font-size: 11px;
+  }
+}
+
+@media (max-height: 400px) {
+  .unknown .hello h3 {
+    display: none;
   }
 }

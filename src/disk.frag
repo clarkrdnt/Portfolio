@@ -68,9 +68,13 @@ float emission(float radius, float azimuth) {
     return edge * (heat * threads * (.42 + density) + rim*(.85+density));
 }
 
+// ASSISTANT_LIGHTING
 void main() {
     vec2 frame = (uv * vec2(1672.,941.) - vec2(1245.,470.)) / 203.;
     if (compact) frame = (uv - .5) * vec2(9., 3.6);
+#ifdef ASSISTANT
+    frame -= (cursor.xy-.5)*vec2(.32,.18)*cursor.z;
+#endif
     // A gentle, local deflection of light at the pointer.
     vec2 delta = (uv - cursor.xy)*vec2(1672.,941.)/203.;
     float influence = cursor.z * exp(-dot(delta,delta)*2.4);
@@ -138,6 +142,9 @@ void main() {
     float disk = (tail + (.74 + 1.5*outer)*glint) * (1. - smoothstep(.14,.36,tilt));
     glow = 1. - (1.-glow)*exp(-vec3(.5,.63,1.) * disk);
     glow *= mix(.88,1.,smoothstep(-3.1,-1.6,frame.x));
+#ifdef ASSISTANT
+    glow = illuminate(glow,p,r,angle,tilt,scatter);
+#endif
     float alpha = max(1.-smoothstep(1.12,1.84,r),min(1.,glow.b*1.6));
     color = vec4(glow+vec3(.002,.004,.015)*alpha,alpha);
 }

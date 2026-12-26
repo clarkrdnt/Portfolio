@@ -9,3 +9,5 @@ export const lightGraphics = Boolean(
   (device.deviceMemory ?? 8) <= 4 ||
   (device.hardwareConcurrency ?? 8) <= 4,
 );
+
+export const compactView = matchMedia("(max-width: 600px)");

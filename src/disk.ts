@@ -1,5 +1,5 @@
 import { createProgram } from "./program";
-import { lightGraphics } from "./quality";
+import { lightGraphics, compactView } from "./quality";
 import { traceRays } from "./rays";
 import fragment from "./disk.frag?raw";
 
@@ -10,11 +10,20 @@ void main() {
     gl_Position = vec4(uv * 2. - 1., 0., 1.);
 }`;
 
-export async function setup(gl: WebGL2RenderingContext, compact = false) {
-  const program = await createProgram(gl, vertex, fragment);
+export async function setup(
+  gl: WebGL2RenderingContext,
+  scene?: { shader: string; mood: Float32Array; transient: Float32Array },
+) {
+  const source = scene
+    ? fragment.replace(
+        "// ASSISTANT_LIGHTING",
+        "#define ASSISTANT\n" + scene.shader,
+      )
+    : fragment;
+  const program = await createProgram(gl, vertex, source);
   if (!program) return null;
   const time = gl.getUniformLocation(program, "time");
-  gl.uniform1i(gl.getUniformLocation(program, "compact"), Number(compact));
+  gl.uniform1i(gl.getUniformLocation(program, "compact"), Number(!!scene));
 
   // Seed once for repeatable detail without rebuilding noise every frame.
   let seed = 43;
@@ -60,11 +69,17 @@ export async function setup(gl: WebGL2RenderingContext, compact = false) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.uniform1i(gl.getUniformLocation(program, "rays"), 1);
+  const mood = scene && gl.getUniformLocation(program, "mood");
+  const transient = scene && gl.getUniformLocation(program, "transient");
   const cursor = gl.getUniformLocation(program, "cursor");
   const inclination = gl.getUniformLocation(program, "inclination");
   return (elapsed: number, position: Float32Array, degrees: number) => {
     gl.uniform1f(inclination, ((degrees % 360) * Math.PI) / 180);
     gl.uniform3fv(cursor, position);
+    if (scene && mood && transient) {
+      gl.uniform4fv(mood, scene.mood);
+      gl.uniform3fv(transient, scene.transient);
+    }
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -173,6 +188,9 @@ export function startDisk(canvas: HTMLCanvasElement) {
     last = now;
     draw?.(elapsed, position, angle.valueAsNumber);
   }
+  // On phones the chat covers the hero. Render just the foreground disk
+  // until the dialog closes, then resume the hero from its last frame.
+
   function sync() {
     cancelAnimationFrame(frame);
     frame = 0;
@@ -180,6 +198,10 @@ export function startDisk(canvas: HTMLCanvasElement) {
       draw &&
       visible &&
       !document.hidden &&
+      !(
+        (lightGraphics || compactView.matches) &&
+        document.querySelector("dialog.unknown[open]")
+      ) &&
       !document.documentElement.classList.contains("paused")
     )
       frame = requestAnimationFrame(animate);
@@ -225,5 +247,6 @@ export function startDisk(canvas: HTMLCanvasElement) {
     sync();
   }).observe(canvas.parentElement!);
   document.addEventListener("visibilitychange", sync);
+  compactView.addEventListener("change", sync);
   return sync;
 }
