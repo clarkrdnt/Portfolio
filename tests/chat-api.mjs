@@ -241,6 +241,17 @@ test("TTS accepts fixed project cards only and uses Kore", async (t) => {
   );
   assert.equal(call.mock.callCount(), 1);
 });
+test("Kore diagnostics expose only the provider status, never credentials or content", async (t) => {
+  const messages = [];
+  t.mock.method(console, "info", (...args) => messages.push(args));
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ error: "private details" }, { status: 429 }),
+  );
+  const res = await respond({ speak: ["tests"] }, "private key");
+  assert.deepEqual(await res.json(), { audio: null, status: 429 });
+  assert.deepEqual(messages, [["portfolio-voice 429"]]);
+});
+
 test("missing key and exhausted quota leave the local matcher available", async (t) => {
   const call = t.mock.method(
     globalThis,

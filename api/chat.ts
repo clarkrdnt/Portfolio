@@ -76,18 +76,29 @@ async function narrate(ids: unknown, key: string) {
         }),
       },
     );
-    if (!r.ok) return Response.json({ audio: null, status: r.status });
+    if (!r.ok) {
+      console.info("portfolio-voice " + r.status);
+      return Response.json({ audio: null, status: r.status });
+    }
     const result = await r.json();
     for (const step of result.steps ?? []) {
       if (step.type !== "model_output") continue;
       for (const part of step.content ?? []) {
-        if (part.type === "audio" && typeof part.data === "string")
+        if (
+          part.type === "audio" &&
+          typeof part.data === "string" &&
+          part.data
+        ) {
+          console.info("portfolio-voice ok");
           return Response.json({ audio: part.data });
+        }
       }
     }
   } catch {
-    /* The browser can speak the answer without Gemini. */
+    console.info("portfolio-voice error");
+    return Response.json({ audio: null });
   }
+  console.info("portfolio-voice empty");
   return Response.json({ audio: null });
 }
 function validChat(
