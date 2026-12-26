@@ -10,10 +10,11 @@ void main() {
     gl_Position = vec4(uv * 2. - 1., 0., 1.);
 }`;
 
-async function setup(gl: WebGL2RenderingContext) {
+export async function setup(gl: WebGL2RenderingContext, compact = false) {
   const program = await createProgram(gl, vertex, fragment);
   if (!program) return null;
   const time = gl.getUniformLocation(program, "time");
+  gl.uniform1i(gl.getUniformLocation(program, "compact"), Number(compact));
 
   // Seed once for repeatable detail without rebuilding noise every frame.
   let seed = 43;

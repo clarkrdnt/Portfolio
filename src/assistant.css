@@ -1,0 +1,359 @@
+dialog.unknown {
+  --rim: #9abbff35;
+  position: fixed;
+  inset: auto max(16px, 1.5vw) max(16px, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(406px, calc(100vw - 24px));
+  max-width: none;
+  height: min(642px, calc(100dvh - 32px));
+  max-height: none;
+  background: linear-gradient(160deg, #101831 0%, #080d20 42%, #080e1c 100%);
+  border-color: #94b8ff55;
+  box-shadow:
+    0 20px 100px #000a,
+    0 0 44px #23478933;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.unknown::backdrop {
+  background: #01041166;
+}
+.unknown button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+}
+.unknown p {
+  margin: 0;
+  line-height: 1.6;
+  color: #dce5f7;
+}
+.unknown .topline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 12px 4px 21px;
+}
+.unknown h2 {
+  white-space: nowrap;
+  margin: 0 auto 0 0;
+  font:
+    700 17px Space,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+.unknown h2 i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 999px;
+  background: #8ef3d6;
+  box-shadow: 0 0 12px #66ffd4aa;
+  vertical-align: 3px;
+}
+.unknown .topline button {
+  height: 40px;
+  min-width: 40px;
+  color: #cfdbf2;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+}
+.unknown .topline .voice {
+  padding: 0 10px;
+  border: 1px solid var(--rim);
+  border-radius: 25px;
+  height: 36px;
+}
+.unknown svg {
+  width: 17px;
+  height: 17px;
+}
+.unknown button:hover,
+.unknown a:hover,
+.unknown button[aria-pressed="true"] {
+  background: #a5c7ff20;
+  color: white;
+}
+.unknown button:active {
+  transform: scale(0.97);
+}
+.unknown .cosmos {
+  height: 146px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(#10173100, #080d2044),
+    var(--nebula-image) center/cover;
+  mask-image: linear-gradient(transparent, #000 23% 76%, transparent);
+}
+.unknown .cosmos canvas,
+.unknown .cosmos .still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  width: auto;
+  aspect-ratio: 2.5;
+  mask-image: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+}
+.unknown .still {
+  background: var(--horizon-image) 98% center/140% auto no-repeat;
+}
+.unknown .cosmos:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 50%, #708cff55, transparent 35%);
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.unknown[data-thinking] .cosmos:after {
+  opacity: 1;
+}
+.unknown .voice-status {
+  pointer-events: none;
+  text-shadow: 0 1px 4px black;
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  text-align: center;
+  color: #e4ecff;
+  font-size: 12px;
+}
+.unknown .scene {
+  position: relative;
+}
+.unknown .thread {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px 20px 14px;
+  scrollbar-color: #354264 transparent;
+}
+.unknown .hello {
+  text-align: center;
+}
+.unknown .hello small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  margin-bottom: 7px;
+}
+.unknown .hello h3 {
+  margin: 0 auto 18px;
+  font:
+    600 25px/1.16 Space,
+    sans-serif;
+  letter-spacing: -0.035em;
+  max-width: 275px;
+}
+.unknown .choices {
+  display: grid;
+  gap: 7px;
+}
+.unknown .choices button {
+  width: 100%;
+  padding: 12px 14px;
+  justify-content: space-between;
+  border: 1px solid var(--rim);
+  font-weight: 600;
+  font-size: 14px;
+  background-color: #9bb9ff08;
+  text-align: left;
+}
+.unknown .choices svg {
+  color: var(--blue);
+  flex: none;
+}
+.unknown .choices button:hover {
+  background: #adc8ff18;
+  border-color: #a1bfff88;
+}
+.unknown .user {
+  margin: 10px 0 14px auto;
+  max-width: 88%;
+  width: fit-content;
+  background: #253961;
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  overflow-wrap: anywhere;
+  color: white;
+  white-space: pre-wrap;
+}
+.unknown .reply {
+  margin: 10px 0 16px;
+}
+.unknown .reply strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    600 12px Space,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+  margin-bottom: 5px;
+}
+.unknown .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.unknown .actions > * {
+  font:
+    700 13px Manrope,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  color: var(--blue);
+}
+.unknown .actions svg {
+  width: 15px;
+}
+.unknown .composer {
+  padding: 10px 16px 14px;
+}
+.unknown form {
+  display: flex;
+  align-items: center;
+  border: 1px solid #99bfff55;
+  background: #050a17;
+  border-radius: 18px;
+  padding: 6px 6px 6px 14px;
+}
+.unknown form:focus-within {
+  border-color: var(--blue);
+}
+.unknown input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font:
+    500 16px Manrope,
+    sans-serif;
+  color: white;
+}
+.unknown input::placeholder {
+  color: #a8b4cf;
+  font-size: 14px;
+}
+.unknown .send {
+  height: 40px;
+  width: 40px;
+  border-radius: 13px;
+  background: var(--blue);
+  color: #08132d;
+}
+.unknown .send:hover {
+  background: #dceaff;
+  color: #08132d;
+}
+.unknown .send:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.unknown .foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 3px 0;
+  color: #afbdd9;
+  font-size: 12px;
+}
+.unknown .foot button {
+  min-height: 28px;
+  color: var(--blue);
+}
+.unknown [hidden] {
+  display: none;
+}
+.unknown[data-chat] .cosmos {
+  height: 94px;
+}
+.unknown .pending {
+  font-size: 13px;
+  color: var(--blue);
+}
+html:not(.paused) .unknown[open] {
+  animation: chat-in 0.25s var(--ease);
+}
+@keyframes chat-in {
+  from {
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+  }
+}
+@media (max-width: 490px) {
+  dialog.unknown {
+    inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px;
+    width: auto;
+    height: min(665px, calc(100dvh - 22px - env(safe-area-inset-bottom)));
+    border-radius: 20px;
+  }
+}
+@media (max-height: 650px) {
+  .unknown .cosmos {
+    height: 94px;
+  }
+  .unknown .hello h3 {
+    font-size: 21px;
+    margin-bottom: 12px;
+  }
+  .unknown .choices button {
+    padding: 9px 12px;
+  }
+  .unknown .composer {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 520px) {
+  .unknown .scene {
+    display: none;
+  }
+  .unknown .topline {
+    padding-block: 2px;
+  }
+  .unknown .composer {
+    padding-block: 4px;
+  }
+  .unknown .foot {
+    padding-top: 0;
+  }
+}
+@media (max-width: 355px) {
+  .unknown .topline {
+    padding-inline: 12px 6px;
+    gap: 3px;
+  }
+  .unknown h2 {
+    font-size: 15px;
+  }
+  .unknown .foot {
+    font-size: 11px;
+  }
+}

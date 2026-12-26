@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { devChat } from "./api/dev.ts";
 
 const pages = new URL("https://clarkrdnt.github.io/Portfolio/");
 
@@ -16,6 +17,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: onPages ? pages.pathname : "/",
     plugins: [
+      devChat(),
       {
         name: "portfolio-origin",
         transformIndexHtml() {

@@ -1,6 +1,7 @@
 #version 300 es
 precision highp float;
 uniform float time;
+uniform bool compact;
 uniform float inclination;
 uniform vec3 cursor;
 uniform sampler2D turbulence;
@@ -69,6 +70,7 @@ float emission(float radius, float azimuth) {
 
 void main() {
     vec2 frame = (uv * vec2(1672.,941.) - vec2(1245.,470.)) / 203.;
+    if (compact) frame = (uv - .5) * vec2(9., 3.6);
     // A gentle, local deflection of light at the pointer.
     vec2 delta = (uv - cursor.xy)*vec2(1672.,941.)/203.;
     float influence = cursor.z * exp(-dot(delta,delta)*2.4);

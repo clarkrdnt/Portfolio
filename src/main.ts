@@ -1,4 +1,5 @@
 import { startJourney } from "./journey";
+import "./orb.css";
 
 import { setupOpening } from "./opening";
 import { connectReader, setupEffects, startBackground } from "./effects";
@@ -66,7 +67,27 @@ createIcons({
 });
 
 const nav = document.getElementById("nav")!;
+const launch = document.querySelector<HTMLButtonElement>(".ask-orb")!;
+launch.onclick = async () => {
+  if (launch.hasAttribute("aria-busy")) return;
+  launch.setAttribute("aria-busy", "true");
+  try {
+    const { openAssistant } = await import("./assistant");
+    if (!document.querySelector("dialog[open]")) openAssistant();
+  } catch {
+    launch.querySelector("b")!.textContent = "Retry chat";
+    launch.setAttribute("aria-label", "Retry chat");
+  } finally {
+    launch.removeAttribute("aria-busy");
+  }
+};
 const menu = document.querySelector<HTMLButtonElement>(".menu")!;
+const narrow = matchMedia("(max-width: 760px)");
+function placeOrb() {
+  const resume = document.querySelector(".bar .resume")!;
+  if (narrow.matches) resume.before(launch);
+  else returnTop.after(launch);
+}
 function toggleMenu(open: boolean) {
   nav.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
@@ -90,6 +111,11 @@ document.addEventListener("focusin", (event) => {
 matchMedia("(max-width: 760px)").onchange = () => toggleMenu(false);
 const links = Array.from(nav.querySelectorAll("a"));
 const returnTop = document.querySelector<HTMLElement>(".return-top")!;
+placeOrb();
+narrow.addEventListener("change", placeOrb);
+new IntersectionObserver(([entry]) =>
+  launch.classList.toggle("near-home", entry.isIntersecting),
+).observe(document.querySelector("#home")!);
 function updateNavigation() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   const end = scrollY >= distance - 2;

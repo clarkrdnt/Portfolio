@@ -27,6 +27,20 @@ npm run dev -- --host 127.0.0.1 --port 5174
 
 Open [the development site](http://127.0.0.1:5174/). Vite updates it as files change.
 
+## UNKNOWN??? portfolio assistant
+
+Open the small black hole in the bottom right on desktop or in the phone header. The panel loads on demand and shares the main disk shader. Motion off freezes it. The conversation lives in the current tab until cleared or reloaded.
+
+Update the verified responses and navigation targets in `src/answers.ts` and the vocabulary in `src/topics.ts`. Gemini ranks up to two approved cards from keyword IDs and the preceding topic. Visitors’ raw questions stay in the browser. No key, quota exhaustion and network errors fall back to local matching. Voice is opt-in. Gemini reads approved project and skill descriptions with Kore. Other answers use browser speech when available. Contact details require a local voice. No sample recording is shipped.
+
+For local development, put `GEMINI_API_KEY=your_key` in the ignored `.env.local` at the repository root and run `npm run dev`. Use a free-tier project without billing. Never prefix the key with `VITE_`. Vite serves `/api/chat` during development. Static preview builds use local matching unless configured with a remote endpoint.
+
+The Cloudflare Worker in `api/chat.ts` serves chat and speech for Philippine traffic, with local replies elsewhere. Review [Google’s API terms](https://ai.google.dev/gemini-api/terms) before expanding the audience. The Worker checks the portfolio origin, accepts a maximum 512-byte JSON body and applies limits of eight requests per IP and 24 shared requests per minute per Cloudflare location. These are approximate abuse controls. Origin checks alone cannot authenticate callers.
+
+Deploy backend changes separately with `npx wrangler deploy`. Rotate the server secret with `npx wrangler secret put GEMINI_API_KEY`. Keep the GitHub Actions variable `VITE_CHAT_ENDPOINT` set to the public Worker URL including `/api/chat`. Rebuild Pages after changing this URL. Never put the secret into the Pages build. After publishing, run `node tests/live-assistant.mjs --pages` from a supported location to verify the public site, including a real Gemini request and Kore playback.
+
+Run `node --test tests/chat-api.mjs` on Node 24+ for mocked API contracts. Run `npm test -- assistant.spec.ts` for local browser flows. To verify a real key, start the dev server on 127.0.0.1 port 5174 and run `node tests/live-assistant.mjs`. This uses API quota. It checks a local OJT answer, a Gemini match for AeroDrop testing, Kore audio playback and the stop control. The Gemini label identifies model-selected answers. Availability, contact and résumé requests use the approved local answers directly.
+
 ## Build and verify
 
 - `npm run build` checks TypeScript and creates a static `dist/` directory for hosting at a domain root.
