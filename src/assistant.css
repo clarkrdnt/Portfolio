@@ -1,11 +1,12 @@
 dialog.unknown {
   --rim: #9abbff35;
   position: fixed;
+  z-index: 5;
   inset: auto max(16px, 1.5vw) max(16px, env(safe-area-inset-bottom)) auto;
   margin: 0;
   width: min(406px, calc(100vw - 24px));
   max-width: none;
-  height: min(642px, calc(100dvh - 32px));
+  height: min(604px, calc(100dvh - 92px));
   max-height: none;
   background: linear-gradient(160deg, #101831 0%, #080d20 42%, #080e1c 100%);
   border-color: #94b8ff55;
@@ -15,8 +16,11 @@ dialog.unknown {
   font-size: 14px;
   line-height: 1.55;
 }
-.unknown::backdrop {
-  background: #01041166;
+.unknown[data-mini] > :not(.scene, .restore) {
+  display: none;
+}
+html:has(#nav.open) dialog.unknown {
+  visibility: hidden;
 }
 .unknown button {
   font: inherit;
@@ -127,17 +131,6 @@ dialog.unknown {
 }
 .unknown .cosmos canvas {
   touch-action: pan-y pinch-zoom;
-}
-.unknown .voice-status {
-  pointer-events: none;
-  text-shadow: 0 1px 4px black;
-  position: absolute;
-  bottom: 0;
-  left: 10%;
-  right: 10%;
-  text-align: center;
-  color: #e4ecff;
-  font-size: 12px;
 }
 .unknown .scene {
   position: relative;
@@ -319,83 +312,362 @@ html:not(.paused) .unknown[open] {
     opacity: 0;
   }
 }
-@media (max-width: 490px) {
-  dialog.unknown {
-    inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px;
-    width: auto;
-    height: min(665px, calc(100dvh - 22px - env(safe-area-inset-bottom)));
-    border-radius: 20px;
+@media (max-height: 400px) {
+  .unknown:not([data-chat]) .foot,
+  .unknown .hello h3 {
+    display: none;
   }
 }
-@media (max-height: 650px) {
+
+/* The sky stays visible while conversation takes priority. */
+dialog.unknown {
+  background: linear-gradient(
+    155deg,
+    rgba(17, 27, 53, 0.965),
+    rgba(8, 13, 30, 0.975) 55%,
+    rgba(10, 14, 32, 0.98)
+  );
+  border-color: #99b8ff52;
+  box-shadow:
+    0 18px 80px #01030fbb,
+    inset 0 1px 0 #c0cbff12,
+    0 0 36px #586ac219;
+  font-size: 15px;
+  left: var(--panel-x, auto);
+  top: var(--panel-y, auto);
+}
+@supports (backdrop-filter: blur(12px)) {
+  @media (min-width: 761px) {
+    dialog.unknown {
+      backdrop-filter: blur(15px);
+      background: linear-gradient(150deg, #101b36ef, #070b1def 58%, #0b1125f5);
+    }
+  }
+}
+.unknown .topline {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  gap: 3px;
+  padding: 9px 10px 4px 18px;
+}
+.unknown[data-dragging] .topline {
+  cursor: grabbing;
+}
+.unknown .topline button {
+  cursor: pointer;
+}
+.unknown .grip,
+.unknown .restore {
+  display: none;
+}
+.unknown .topline h2 {
+  flex: 1;
+  line-height: 36px;
+}
+.unknown .topline .voice {
+  padding: 0 9px;
+}
+.unknown :focus-visible {
+  outline: 2px solid #9cdfff;
+  outline-offset: 2px;
+}
+.unknown form input:focus-visible {
+  outline: none;
+}
+.unknown form:focus-within {
+  border-color: #94beff;
+  box-shadow:
+    0 0 0 3px #779dff1c,
+    0 0 18px #5478ff22;
+}
+.unknown .reply {
+  margin: 14px 0 20px;
+}
+.unknown .reply p {
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.unknown .reply strong {
+  font-size: 13px;
+  color: #aec8ff;
+}
+.unknown .choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.unknown .choices button {
+  justify-content: flex-start;
+  padding: 12px;
+  gap: 9px;
+  min-height: 52px;
+  background: linear-gradient(120deg, #91aaff10, #8796ff05);
+  border-radius: 14px;
+  font-size: 14px;
+}
+.unknown .choices svg {
+  width: 17px;
+  height: 17px;
+  color: #a5c3ff;
+}
+.unknown .hello small {
+  font-size: 12px;
+  color: #a7bef0;
+  letter-spacing: 0.03em;
+}
+.unknown .hello h3 {
+  max-width: none;
+  font-size: 24px;
+  margin: 5px auto 20px;
+}
+.unknown .hello {
+  padding-top: 10px;
+}
+.unknown .follow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.unknown .follow:empty {
+  display: none;
+}
+.unknown .follow button {
+  background: #839fff0d;
+  border: 1px solid #93abff33;
+  border-radius: 24px;
+  color: #ccdbff;
+  font-size: 13px;
+  min-height: 38px;
+  padding: 6px 12px;
+  gap: 6px;
+}
+.unknown .follow svg {
+  width: 14px;
+}
+.unknown .choices button:hover,
+.unknown .follow button:hover {
+  background: #839fff20;
+  border-color: #8bafff99;
+}
+.unknown .cosmos {
+  height: 190px;
+}
+.unknown[data-chat] .cosmos {
+  height: 86px;
+}
+html:not(.paused) .unknown .cosmos {
+  transition: height 0.34s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+html:not(.paused) .unknown form {
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.unknown .topline button[hidden] {
+  display: none;
+}
+dialog.unknown[data-mini] {
+  position: fixed;
+  inset: auto max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid #96baff87;
+  box-shadow:
+    0 0 24px #506bd044,
+    0 5px 18px #0009;
+}
+.unknown[data-mini] > .scene {
+  display: block;
+}
+.unknown[data-mini] > .topline {
+  display: none;
+}
+html .unknown[data-mini] .cosmos {
+  height: 62px;
+  mask-image: none;
+  transition: none;
+}
+.unknown[data-mini] > .restore {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  z-index: 1;
+}
+.unknown[data-mini] > .restore:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-height: 720px) {
   .unknown .cosmos {
-    height: 94px;
+    height: 120px;
+  }
+  .unknown .hello {
+    padding-top: 0;
   }
   .unknown .hello h3 {
     font-size: 21px;
     margin-bottom: 12px;
   }
+}
+@media (max-width: 490px) {
+  dialog.unknown:not([data-mini]) {
+    width: auto;
+    background: linear-gradient(155deg, #111b35, #080d1e 55%, #0a0e20);
+    inset: auto 8px max(8px, env(safe-area-inset-bottom), var(--keyboard, 0px))
+      8px;
+    max-height: calc(var(--visible, 100dvh) - 12px);
+    height: clamp(min(385px, 68dvh), 52dvh, 490px);
+  }
+  dialog.unknown[data-expanded]:not([data-mini]) {
+    height: 85dvh;
+  }
+  .unknown .grip {
+    display: grid;
+    touch-action: none;
+    width: 100%;
+    height: 26px;
+    flex: none;
+    cursor: ns-resize;
+  }
+  .unknown .grip:before {
+    content: "";
+    width: 44px;
+    height: 4px;
+    background: #a7bfef80;
+    border-radius: 5px;
+  }
+  .unknown .topline {
+    cursor: default;
+    padding: 0 6px 0 14px;
+  }
+  .unknown .hello {
+    padding: 0;
+  }
+  .unknown .hello h3 {
+    font-size: 18px;
+    margin: 0 auto 10px;
+  }
   .unknown .choices button {
-    padding: 9px 12px;
+    padding: 7px 9px;
+    min-height: 44px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .unknown .choices svg {
+    width: 15px;
+    height: 15px;
+  }
+  .unknown .cosmos {
+    height: clamp(62px, 12dvh, 114px);
+  }
+  .unknown[data-chat] .cosmos {
+    height: 52px;
+  }
+  .unknown[data-expanded] .cosmos {
+    height: 150px;
+  }
+  .unknown[data-expanded][data-chat] .cosmos {
+    height: 84px;
+  }
+  .unknown[data-keyboard]:not([data-mini]) .scene {
+    display: none;
+  }
+  .unknown .thread {
+    padding: 4px 12px 7px;
+  }
+  .unknown .reply {
+    margin: 8px 0 12px;
+  }
+  .unknown .actions,
+  .unknown .follow {
+    gap: 5px;
+  }
+  .unknown .follow button {
+    padding: 6px 10px;
   }
   .unknown .composer {
-    padding-block: 6px;
+    padding: 5px 10px;
+  }
+  .unknown .topline button {
+    min-width: 36px;
+  }
+  .unknown .topline .voice {
+    font-size: 12px;
+  }
+  .unknown .hello small {
+    display: none;
+  }
+  .unknown .foot {
+    padding-top: 2px;
   }
 }
 @media (max-height: 520px) {
   .unknown .cosmos,
   .unknown[data-chat] .cosmos {
-    height: clamp(50px, 17dvh, 84px);
+    height: 44px;
   }
-  .unknown .voice-status {
-    position: static;
+  .unknown .topline {
+    padding-block: 1px;
   }
-  .unknown:not([data-chat]) .thread {
-    padding: 4px 12px;
+  .unknown .hello h3 {
+    font-size: 17px;
+  }
+  .unknown .choices button {
+    min-height: 44px;
+    padding: 5px 8px;
+  }
+  .unknown .choices {
+    gap: 5px;
   }
   .unknown .hello small {
     display: none;
   }
-  .unknown .hello h3 {
-    max-width: none;
-    font-size: 17px;
-    margin-bottom: 8px;
-  }
-  .unknown .choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .unknown .choices button {
-    min-height: 44px;
-    font-size: 13px;
-    line-height: 1.25;
-    padding: 5px 9px;
-  }
-  .unknown .topline {
-    padding-block: 2px;
-  }
-  .unknown .composer {
-    padding-block: 4px;
-  }
   .unknown .foot {
     padding-top: 0;
+  }
+  .unknown .thread {
+    padding-block: 4px;
   }
 }
 @media (max-width: 355px) {
   .unknown .topline {
-    padding-inline: 12px 6px;
-    gap: 3px;
+    gap: 0;
+    padding-inline: 9px 3px;
   }
-  .unknown h2 {
-    font-size: 15px;
+  .unknown .topline button {
+    min-width: 34px;
+  }
+  .unknown .choices button {
+    font-size: 12px;
+    padding: 5px;
+    gap: 4px;
+  }
+  .unknown .choices svg {
+    width: 13px;
   }
   .unknown .foot {
     font-size: 11px;
   }
 }
 
-@media (max-height: 400px) {
-  .unknown .hello h3 {
-    display: none;
+dialog.unknown[data-keyboard]:not([data-mini]) {
+  top: auto;
+  bottom: max(4px, var(--keyboard, 0px));
+  max-height: calc(var(--visible, 100dvh) - 6px);
+}
+.unknown[data-keyboard]:not([data-mini]) .scene,
+.unknown[data-keyboard] .foot {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused)
+    .unknown:not([data-dragging]):not([data-mini])[open]
+    .follow:not(:empty) {
+    animation: chat-in 0.2s var(--ease);
   }
 }

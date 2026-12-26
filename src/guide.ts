@@ -1,0 +1,116 @@
+import {
+  Boxes,
+  Bug,
+  CalendarDays,
+  FileText,
+  GraduationCap,
+  Mail,
+  Orbit,
+  Radio,
+  Music2,
+  Code2,
+  Compass,
+  Languages,
+  Sparkles,
+  ShieldCheck,
+} from "lucide";
+import type { Topic } from "./answers";
+type Choice = Exclude<Topic, "unknown">;
+export const questions: Record<Choice, [string, string, typeof Orbit]> = {
+  intro: ["Meet Clark", "Who is Clark?", Orbit],
+  projects: ["Projects", "What has Clark built?", Boxes],
+  skills: ["Tech stack", "Which tools does Clark use?", Code2],
+  ojt: ["OJT availability", "Is he available for OJT?", CalendarDays],
+  resume: ["Résumé", "Can I get his résumé?", FileText],
+  contact: ["Contact Clark", "How can I contact Clark?", Mail],
+  qa: ["QA process", "How does he test software?", Bug],
+  tests: ["AeroDrop tests", "How did he test AeroDrop?", ShieldCheck],
+  aero: ["AeroDrop", "What did Clark build for AeroDrop?", Orbit],
+  safe: ["SafeDegrees", "How does SafeDegrees work?", Radio],
+  synith: ["SynithAI", "How does SynithAI recommend music?", Music2],
+  education: ["Education", "Where does Clark study?", GraduationCap],
+  training: ["Training", "What training has Clark completed?", ShieldCheck],
+  approach: ["Work style", "How does Clark approach a problem?", Compass],
+  goals: ["Learning goals", "What does he want to learn?", Sparkles],
+  languages: ["Languages", "Which languages does he speak?", Languages],
+};
+const routes: Record<Topic, Choice[]> = {
+  intro: ["projects", "education"],
+  projects: ["aero", "safe", "synith"],
+  skills: ["projects", "qa"],
+  aero: ["tests", "skills"],
+  tests: ["qa", "aero"],
+  safe: ["skills", "approach"],
+  synith: ["skills", "projects"],
+  qa: ["tests", "approach"],
+  approach: ["qa", "goals"],
+  education: ["training", "goals"],
+  training: ["education", "skills"],
+  languages: ["education", "contact"],
+  goals: ["ojt", "skills"],
+  ojt: ["resume", "skills"],
+  resume: ["contact", "projects"],
+  contact: ["resume", "ojt"],
+  unknown: ["projects", "contact"],
+};
+export function nextTopics(topics: Topic[]) {
+  const choices: Choice[] = [
+    ...topics.flatMap((id) => routes[id]),
+    "skills",
+    "projects",
+    "ojt",
+    "resume",
+  ];
+  return [...new Set(choices)].filter((id) => !topics.includes(id)).slice(0, 2);
+}
+const starters: Record<string, Choice[]> = {
+  home: ["projects", "qa", "ojt", "resume"],
+  projects: ["aero", "safe", "synith", "qa"],
+  aero: ["tests", "aero", "skills", "qa"],
+  safe: ["safe", "skills", "approach", "projects"],
+  synith: ["synith", "skills", "projects", "qa"],
+  skills: ["skills", "qa", "training", "approach"],
+  about: ["goals", "education", "languages", "approach"],
+  contact: ["ojt", "contact", "resume", "languages"],
+};
+export function watchSection(
+  box: HTMLDialogElement,
+  render: (ids: Choice[]) => void,
+) {
+  const areas = Object.keys(starters).map((id) => document.getElementById(id)!);
+  let current = "",
+    frame = 0;
+  function update() {
+    frame = 0;
+    if (
+      !box.open ||
+      box.hasAttribute("data-chat") ||
+      box.hasAttribute("data-mini")
+    )
+      return;
+    const line = Math.min(
+      innerHeight * 0.35,
+      box.getBoundingClientRect().top > 150 && innerWidth <= 490
+        ? box.getBoundingClientRect().top * 0.6
+        : innerHeight,
+    );
+    const section =
+      areas.findLast((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= line && r.bottom > line;
+      })?.id || "home";
+    if (section !== current) {
+      current = section;
+      render(starters[current]);
+    }
+  }
+  function schedule() {
+    if (box.open && !frame) frame = requestAnimationFrame(update);
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  new MutationObserver(schedule).observe(box, {
+    attributes: true,
+    attributeFilter: ["open", "data-chat", "data-mini", "data-expanded"],
+  });
+}

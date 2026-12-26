@@ -2,6 +2,7 @@ import { recordingPath, type Track } from "./kore";
 import { phrases } from "./speech-cues";
 import type { assistantScene } from "./assistant-scene";
 
+export type VoiceState = "idle" | "loading" | "playing" | "paused";
 type Reveal = (words: string, last: boolean) => void;
 
 // Drive the spoken text and the black hole from the same audio element.
@@ -9,14 +10,16 @@ type Reveal = (words: string, last: boolean) => void;
 export function createNarrator(
   audio: HTMLAudioElement,
   scene: ReturnType<typeof assistantScene>,
-  status: HTMLElement,
+  state: (value: VoiceState) => void,
 ) {
+  let toggle: (() => void) | undefined;
   let cancel: (() => void) | undefined;
   function stop() {
     cancel?.();
     cancel = undefined;
+    toggle = undefined;
+    state("idle");
     audio.pause();
-    status.textContent = "";
     scene.stop();
   }
   function play(tracks: Track[], reveal?: Reveal) {
@@ -24,6 +27,7 @@ export function createNarrator(
     let index = 0;
     const queue = tracks.map((id) => (id === "welcome" ? [] : phrases(id)));
     let cursor = 0;
+    let held = false;
     let timer = 0,
       timeout = 0,
       closed = false;
@@ -35,7 +39,7 @@ export function createNarrator(
       }
     }
     function interrupted() {
-      if (audio.paused && !audio.ended) stop();
+      if (!held && audio.paused && !audio.ended) stop();
     }
     function cleanup() {
       audio.removeEventListener("pause", interrupted);
@@ -61,11 +65,12 @@ export function createNarrator(
       scene.unavailable();
     }
     function wait() {
+      if (held) return;
+      state("loading");
       clearTimeout(timer);
       clearTimeout(timeout);
       timeout = window.setTimeout(fail, 5000);
       audio.ontimeupdate = null;
-      status.textContent = "";
     }
     function sync() {
       if (closed || audio.paused) return;
@@ -78,18 +83,32 @@ export function createNarrator(
           Math.max(20, (next.start - audio.currentTime) * 1000),
         );
     }
+    toggle = () => {
+      if (held) {
+        held = false;
+        wait();
+        void audio.play().catch(fail);
+      } else if (!audio.paused && !audio.ended) {
+        held = true;
+        clearTimeout(timer);
+        clearTimeout(timeout);
+        audio.pause();
+        state("paused");
+      }
+    };
     function start() {
       const track = tracks[index];
       scene.recording(track);
-      audio.src = import.meta.env.BASE_URL + recordingPath(track);
+      // Keep returning visitors on the recordings that match these cues.
+      audio.src = import.meta.env.BASE_URL + recordingPath(track) + "?v=2";
       audio.addEventListener("pause", interrupted);
       audio.onerror = fail;
       audio.onwaiting = wait;
       audio.onplaying = () => {
         if (audio.paused || audio.readyState < 3) return;
         clearTimeout(timeout);
+        state("playing");
         audio.ontimeupdate = sync;
-        status.textContent = "Kore speaking";
         sync();
       };
       audio.onended = () => {
@@ -98,12 +117,15 @@ export function createNarrator(
         cursor = 0;
         index++;
         if (index < tracks.length) start();
-        else stop();
+        else {
+          stop();
+          scene.reply();
+        }
       };
       wait();
       void audio.play().catch(fail);
     }
     start();
   }
-  return { stop, play };
+  return { stop, play, toggle: () => toggle?.() };
 }

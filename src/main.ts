@@ -74,7 +74,7 @@ launch.onclick = async () => {
   try {
     const { openAssistant } = await import("./assistant");
     if (!document.querySelector("dialog[open]")) {
-      const dialog = openAssistant();
+      const dialog = openAssistant(() => syncDisk());
       syncDisk();
       dialog.addEventListener("close", () => syncDisk(), { once: true });
     }

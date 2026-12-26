@@ -189,7 +189,7 @@ export function startDisk(canvas: HTMLCanvasElement) {
     draw?.(elapsed, position, angle.valueAsNumber);
   }
   // On phones the chat covers the hero. Render just the foreground disk
-  // until the dialog closes, then resume the hero from its last frame.
+  // until the panel minimizes or closes, then resume the hero from its last frame.
 
   function sync() {
     cancelAnimationFrame(frame);
@@ -200,7 +200,7 @@ export function startDisk(canvas: HTMLCanvasElement) {
       !document.hidden &&
       !(
         (lightGraphics || compactView.matches) &&
-        document.querySelector("dialog.unknown[open]")
+        document.querySelector("dialog.unknown[open]:not([data-mini])")
       ) &&
       !document.documentElement.classList.contains("paused")
     )

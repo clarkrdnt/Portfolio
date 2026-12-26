@@ -14,8 +14,9 @@ export function assistantScene(
   const tracks: Record<string, string> = JSON.parse(data);
   function resize() {
     const compact = lightGraphics || compactView.matches;
-    interval = 1000 / (compact ? 24 : 30);
-    const width = compact ? 480 : 650;
+    const mini = box.hasAttribute("data-mini");
+    interval = 1000 / (mini ? 16 : compact ? 24 : 30);
+    const width = mini ? 260 : compact ? 480 : 650;
     if (canvas.width !== width) {
       canvas.width = width;
       canvas.height = width * 0.4;
@@ -67,7 +68,7 @@ export function assistantScene(
       transient[1] += (Number(unavailable) - transient[1]) * ease;
       transient[2] += seconds;
       elapsed +=
-        seconds * (0.98 + 0.3 * mood[0] + 1.32 * mood[1] + 0.52 * mood[3]);
+        seconds * (0.92 + 0.38 * mood[0] + 1.55 * mood[1] + 0.52 * mood[3]);
     }
     if (draw) {
       draw(
@@ -146,6 +147,10 @@ export function assistantScene(
   compactView.addEventListener("change", resize);
   void prepare().catch(() => {});
   new ResizeObserver(sync).observe(canvas);
+  new MutationObserver(resize).observe(box, {
+    attributes: true,
+    attributeFilter: ["data-mini"],
+  });
   document.addEventListener("visibilitychange", sync);
   new MutationObserver(sync).observe(document.documentElement, {
     attributeFilter: ["class"],

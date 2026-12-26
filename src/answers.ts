@@ -44,7 +44,7 @@ export const answers = {
     "contact",
   ],
   contact: [
-    "You can reach Clark at krvlc.rdnt@gmail.com or (+63) 949-350-9967. His GitHub and LinkedIn profiles are in Contact.",
+    "I can open the way. Reach Clark at krvlc.rdnt@gmail.com or (+63) 949-350-9967. His GitHub and LinkedIn profiles are in Contact.",
     "contact",
   ],
   resume: [
@@ -69,7 +69,7 @@ export const answers = {
   ],
 } as const;
 export type Topic = keyof typeof answers;
-export const welcome = "Welcome. What would you like to explore?";
+export const welcome = "Welcome, traveler. What do you seek?";
 export const narrated = [
   "aero",
   "safe",
@@ -82,12 +82,6 @@ export const narrated = [
   "goals",
 ];
 export type Target = (typeof answers)[Topic][1];
-export const prompts = [
-  "What has Clark built?",
-  "How does he test software?",
-  "Is he available for OJT?",
-  "Can I get his résumé?",
-];
 const matchers: [Topic, RegExp][] = [
   ["resume", /résumé|resume|\bcv\b/],
   [

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.use({ hasTouch: true, isMobile: true });
 
-test("mobile UNKNOWN tracks the saved Kore waveform and rests when closed", async ({
+test("mobile assistant tracks the saved Kore waveform and rests when closed", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -33,7 +33,7 @@ test("mobile UNKNOWN tracks the saved Kore waveform and rests when closed", asyn
   await page.goto("/#home");
   await page.locator(".accretion.ready").waitFor();
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const d = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const d = page.getByRole("dialog", { name: "???", exact: true });
   const field = d.getByRole("textbox");
   await field.fill("How did Clark test AeroDrop?");
   await expect.poll(async () => (await watch()).typing).toBeGreaterThan(0.7);
@@ -42,7 +42,7 @@ test("mobile UNKNOWN tracks the saved Kore waveform and rests when closed", asyn
   await expect(d.getByRole("log")).toContainText("176");
   expect((await watch()).peak).toBe(0);
   await d.getByRole("button", { name: "Voice off" }).click();
-  await expect(d.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(d).not.toContainText("Kore speaking");
   await expect.poll(async () => (await watch()).peak).toBeGreaterThan(0.25);
   await d.getByRole("button", { name: "Voice on" }).click();
   await expect.poll(async () => (await watch()).energy).toBeLessThan(0.01);
@@ -59,7 +59,7 @@ test("reduced motion keeps the disk still during Kore playback", async ({
 }) => {
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const d = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const d = page.getByRole("dialog", { name: "???", exact: true });
   const field = d.getByRole("textbox");
   await field.fill("How did Clark test AeroDrop?");
   await field.press("Enter");
@@ -76,7 +76,7 @@ test("reduced motion keeps the disk still during Kore playback", async ({
   );
   const before = await frame();
   await d.getByRole("button", { name: "Voice off" }).click();
-  await expect(d.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(d).not.toContainText("Kore speaking");
   await page.waitForTimeout(350);
   expect((await frame()).equals(before)).toBe(true);
 });
@@ -94,7 +94,7 @@ test("short landscape keeps the scene and choices visible without WebGL", async 
   });
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const d = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const d = page.getByRole("dialog", { name: "???", exact: true });
   await expect(d.locator(".still")).toBeVisible();
   await expect(
     d.getByRole("button", { name: /get his résumé/ }),

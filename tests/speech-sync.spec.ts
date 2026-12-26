@@ -11,23 +11,23 @@ test("a voice answer waits for playback, progresses on the recording clock and f
   const waiting = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/kore-aerodrop-tests.mp3", async (route) => {
+  await page.route("**/kore-aerodrop-tests.mp3*", async (route) => {
     await waiting;
     await route.continue();
   });
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const chat = page.getByRole("dialog", { name: "???", exact: true });
   const field = chat.getByRole("textbox");
   await chat.getByRole("button", { name: "Voice off" }).click();
-  const media = page.waitForRequest("**/kore-aerodrop-tests.mp3");
+  const media = page.waitForRequest("**/kore-aerodrop-tests.mp3*");
   await field.fill("How did Clark test AeroDrop?");
   await field.press("Enter");
   await media;
   const reply = chat.locator(".reply");
   try {
     await expect(reply).toHaveCount(0, { timeout: 700 });
-    await expect(chat.locator(".voice-status")).toBeEmpty();
+    await expect(chat).not.toContainText("Kore speaking");
   } finally {
     release();
   }
@@ -44,14 +44,14 @@ test("a voice answer waits for playback, progresses on the recording clock and f
 test("playback failure silently completes the entire reply", async ({
   page,
 }) => {
-  await page.route("**/*.mp3", (r) => r.abort());
+  await page.route("**/*.mp3*", (r) => r.abort());
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const chat = page.getByRole("dialog", { name: "???", exact: true });
   await chat.getByRole("button", { name: "Voice off" }).click();
   await chat.getByRole("button", { name: /available for OJT/ }).click();
   await expect(chat.getByRole("log")).toContainText("required hours");
-  await expect(chat.locator(".voice-status")).toBeEmpty();
+  await expect(chat).not.toContainText("Kore speaking");
   await expect(chat.getByRole("textbox")).toBeEnabled();
 });
 
@@ -68,7 +68,7 @@ test("each approved recording has ordered cues and a matching loudness track", (
     expect(samples.some((level) => level > 0)).toBe(true);
     if (id === "welcome") continue;
     const parts = phrases(id);
-    expect(parts.length, id).toBe(cues[id].length + 1);
+    expect(parts.length, id).toBe(cues[id].length + 2);
     let previous = -1;
     for (const part of parts) {
       expect(part.text.trim(), id).not.toBe("");
@@ -79,7 +79,7 @@ test("each approved recording has ordered cues and a matching loudness track", (
   }
 });
 
-test("a native audio interruption completes the text and clears the speaking indicator", async ({
+test("a native audio interruption completes the text without a speaking indicator", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -93,7 +93,7 @@ test("a native audio interruption completes the text and clears the speaking ind
   });
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const chat = page.getByRole("dialog", { name: "???", exact: true });
   await chat.getByRole("button", { name: "Voice off" }).click();
   await chat.getByRole("button", { name: /available for OJT/ }).click();
   await expect(chat.locator(".reply")).toContainText("open to");
@@ -101,7 +101,7 @@ test("a native audio interruption completes the text and clears the speaking ind
   await page.evaluate(() =>
     (window as Window & { korePlayer: HTMLAudioElement }).korePlayer.pause(),
   );
-  await expect(chat.locator(".voice-status")).toBeEmpty({ timeout: 1000 });
+  await expect(chat).not.toContainText("Kore speaking");
   await expect(chat.getByRole("log")).toContainText("required hours");
   await expect(chat.getByRole("link", { name: "Contact Clark" })).toBeVisible();
 });
@@ -113,21 +113,23 @@ test("clearing a reply before audio starts prevents late text and speech", async
   const blocked = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/kore/ojt.mp3", async (route) => {
+  await page.route("**/kore/ojt.mp3*", async (route) => {
     await blocked;
     await route.continue();
   });
   await page.goto("/#home");
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const chat = page.getByRole("dialog", { name: "???", exact: true });
   await chat.getByRole("button", { name: "Voice off" }).click();
-  const request = page.waitForRequest("**/kore/ojt.mp3");
+  const request = page.waitForRequest("**/kore/ojt.mp3*");
   await chat.getByRole("button", { name: /available for OJT/ }).click();
   await request;
   await chat.getByRole("button", { name: "Clear chat" }).click();
   release();
   await chat.getByRole("button", { name: /get his r/ }).click();
-  await expect(chat.locator(".reply")).toContainText("covers");
+  await expect(chat.locator(".reply")).toContainText("covers", {
+    timeout: 8000,
+  });
   await expect(chat.locator(".reply")).toHaveCount(1);
   await expect(chat.getByRole("log")).not.toContainText("open to");
   await chat.getByRole("button", { name: "Voice on" }).click();

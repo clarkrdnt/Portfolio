@@ -25,7 +25,7 @@ vec3 illuminate(vec3 diskColor, vec2 p, float r, float angle, float tilt, float 
     vec3 blue=vec3(.21,.49,1.);
     vec3 tint=mix(blue,vec3(.59,.24,1.),thinking);
     tint=mix(tint,vec3(.10,.92,1.),speaking);
-    float gain=1.+.28*thinking+.1*breath+.42*voice;
+    float gain=1.+.28*thinking+.14*breath+.47*voice;
     vec3 base=diskColor * mix(vec3(.84,.96,1.15),.42+tint, .45*(thinking+speaking));
     // A circulating band inside the diffuse light scattered by the disk.
     float arc=.5+.5*cos(2.*angle-2.5*time+3.*r);
@@ -38,7 +38,7 @@ vec3 illuminate(vec3 diskColor, vec2 p, float r, float angle, float tilt, float 
     // Differential rotation shears the dust into short arcs. Changing
     // the radial phase draws the inner grains toward the shadow.
     float radius=length(vec2(p.x,p.y/(.40+tilt)));
-    float pull=typing*.28+thinking*.65;
+    float pull=typing*.43+thinking*.74;
     float track=radius+pull+time*.21;
     float phase=atan(p.y,p.x*(.40+tilt))-time*.58;
     vec2 plane=vec2(phase*64./TAU,track*4.);

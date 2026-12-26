@@ -32,7 +32,7 @@ try {
   expect(response.status()).toBe(200);
   console.log("Testing", page.url());
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const dialog = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const dialog = page.getByRole("dialog", { name: "???", exact: true });
   await dialog.getByRole("button", { name: /available for OJT/ }).click();
   await expect(dialog.getByRole("log")).toContainText("Cebu", {
     timeout: 10000,
@@ -41,14 +41,19 @@ try {
   console.log("OJT answered locally without using quota");
   const field = dialog.getByRole("textbox");
   await field.fill("How did Clark test AeroDrop?");
+  const routing = page.waitForResponse(
+    (r) => r.url().endsWith("/api/chat") && r.request().method() === "POST",
+    { timeout: 47000 },
+  );
   await field.press("Enter");
   const answer = dialog.locator(".reply").last();
-  await expect(answer).toContainText("UNKNOWN??? · Gemini", { timeout: 47000 });
+  expect((await (await routing).json()).topics).toContain("tests");
+  await expect(answer.locator("strong")).toHaveText("???");
   await expect(answer).toContainText("176");
   console.log("Gemini selected the AeroDrop testing evidence");
   const beforePlayback = requests;
   await dialog.getByRole("button", { name: "Voice off" }).click();
-  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(dialog).not.toContainText("Kore speaking");
   await expect
     .poll(() => page.evaluate(() => window.testPlayer.currentTime))
     .toBeGreaterThan(0.4);
@@ -57,7 +62,7 @@ try {
   await dialog.getByRole("button", { name: "Voice on" }).click();
   await dialog.getByRole("button", { name: "Clear chat" }).click();
   await dialog.getByRole("button", { name: "Voice off" }).click();
-  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(dialog).not.toContainText("Kore speaking");
   await expect
     .poll(() => page.evaluate(() => window.testPlayer.currentTime))
     .toBeGreaterThan(0);

@@ -41,15 +41,21 @@ try {
       .toBeGreaterThan(0);
     await article.getByRole("button", { name: /Back to photos/ }).click();
   }
+  // OJT is a home-page starter. Project sections have different shortcuts.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.getByRole("button", { name: /Ask Clark/ }).click();
-  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  const chat = page.getByRole("dialog", { name: "???", exact: true });
   await chat.getByRole("button", { name: "Voice off" }).click();
-  await expect(chat.locator(".voice-status")).toHaveText("Kore speaking");
-  const recording = page.waitForResponse("**/Portfolio/kore/ojt.mp3");
-  await chat.getByRole("button", { name: /available for OJT/ }).click();
-  expect((await recording).ok()).toBe(true);
+  await expect(chat).not.toContainText("Kore speaking");
+  const ojt = chat.getByRole("button", { name: /available for OJT/ });
+  await expect(ojt).toBeVisible();
+  const [recording] = await Promise.all([
+    page.waitForResponse("**/Portfolio/kore/ojt.mp3*", { timeout: 8000 }),
+    ojt.click(),
+  ]);
+  expect(recording.ok()).toBe(true);
   await expect(chat.locator(".reply")).toContainText("open to");
-  await expect(chat.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(chat).not.toContainText("Kore speaking");
   await chat.getByRole("button", { name: "Voice on" }).click();
   await expect(chat.locator(".reply")).toContainText("required hours");
   expect(errors).toEqual([]);
