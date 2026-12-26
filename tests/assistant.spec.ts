@@ -25,11 +25,20 @@ test("UNKNOWN??? can answer offline, follow up and open evidence", async ({
   await expect(page.locator("#aero-study")).toBeVisible();
 });
 
-test("voice is opt-in, and clearing or closing stops the conversation", async ({
+test("Kore is opt-in, never swaps speakers, and stops on clear or close", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.addInitScript(() => {
+    const Base = window.Audio;
+    window.Audio = class extends Base {
+      constructor() {
+        super();
+        this.onplaying = () =>
+          document.body.setAttribute("data-audio", "playing");
+        this.onpause = () => document.body.setAttribute("data-audio", "paused");
+      }
+    };
     Object.defineProperty(window, "speechSynthesis", {
       value: {
         getVoices: () => [],
@@ -48,12 +57,34 @@ test("voice is opt-in, and clearing or closing stops the conversation", async ({
   const panel = page.getByRole("dialog", { name: "UNKNOWN???" });
   await expect(panel.getByRole("button", { name: "Voice off" })).toBeVisible();
   await panel.getByRole("button", { name: "Voice off" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-spoken", /Welcome/);
+  await expect(panel.locator(".voice-status")).toContainText(
+    "Kore unavailable",
+  );
+  await expect(page.locator("body")).not.toHaveAttribute("data-spoken", /.+/);
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(panel.locator(".voice-status")).toBeVisible({ timeout: 1500 });
+  await page.setViewportSize({ width: 320, height: 568 });
+  const field = panel.getByRole("textbox");
+  await field.fill("How did Clark test AeroDrop?");
+  await field.press("Enter");
+  await expect(panel.getByRole("log")).toContainText("176");
+  await expect(panel.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect(page.locator("body")).not.toHaveAttribute("data-spoken", /.+/);
+  await panel.getByText("Clear chat").click();
+  await expect(panel.locator(".voice-status")).toBeEmpty();
+  await expect(page.locator("body")).toHaveAttribute("data-audio", "paused");
+  await field.fill("How did Clark test AeroDrop?");
+  await field.press("Enter");
+  await expect(page.locator("body")).toHaveAttribute("data-audio", "playing");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).toHaveAttribute("data-audio", "paused");
+  await opener.click();
   await panel.getByRole("button", { name: "Voice on" }).click();
   await expect(page.locator("body")).not.toHaveAttribute(
     "data-spoken",
     /Welcome/,
   );
+  await panel.getByText("Clear chat").click();
   await panel.getByRole("button", { name: /available for OJT/ }).click();
   await expect(panel.getByRole("log")).toContainText("Cebu");
   await panel.getByText("Clear chat").click();

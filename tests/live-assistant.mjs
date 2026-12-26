@@ -47,6 +47,16 @@ try {
   await expect(answer).toContainText("UNKNOWN??? · Gemini", { timeout: 47000 });
   await expect(answer).toContainText("176");
   console.log("Gemini selected the AeroDrop testing evidence");
+  const beforePlayback = requests;
+  await dialog.getByRole("button", { name: "Voice off" }).click();
+  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
+  await expect
+    .poll(() => page.evaluate(() => window.testPlayer.currentTime))
+    .toBeGreaterThan(0.4);
+  expect(requests).toBe(beforePlayback);
+  console.log("Recorded Kore playback passed without a TTS call");
+  await dialog.getByRole("button", { name: "Voice on" }).click();
+  await dialog.getByRole("button", { name: "Clear chat" }).click();
   const audioResponse = page.waitForResponse(
     (r) => r.request().method() === "POST" && r.url().endsWith("/api/chat"),
     { timeout: 53000 },
@@ -62,13 +72,13 @@ try {
   await expect
     .poll(() => page.evaluate(() => window.testPlayer.currentTime))
     .toBeGreaterThan(0.4);
-  await expect(dialog.locator(".voice-status")).toHaveText("Gemini voice");
+  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
   console.log(
     "Kore playing, duration",
     await page.evaluate(() => window.testPlayer.duration),
   );
   if (process.env.SAVE_KORE_SAMPLE === "1")
-    await writeFile(".preview/kore-sample.wav", wav);
+    await writeFile(".preview/kore-welcome.wav", wav);
   await dialog.getByRole("button", { name: "Voice on" }).click();
   expect(await page.evaluate(() => window.testPlayer.paused)).toBe(true);
   expect(errors).toEqual([]);

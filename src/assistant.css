@@ -338,8 +338,11 @@ html:not(.paused) .unknown[open] {
   }
 }
 @media (max-height: 520px) {
-  .unknown .scene {
+  .unknown .cosmos {
     display: none;
+  }
+  .unknown .voice-status {
+    position: static;
   }
   .unknown .topline {
     padding-block: 2px;

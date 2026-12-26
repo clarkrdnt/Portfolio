@@ -10,7 +10,6 @@ import {
 import { setup } from "./disk";
 import {
   answers,
-  welcome,
   narrated,
   lookup,
   prompts,
@@ -27,10 +26,10 @@ box.setAttribute("aria-labelledby", "unknown-name");
 box.innerHTML = `
  <div class="topline">
  <h2 id="unknown-name"><i></i>UNKNOWN???</h2>
- <button class="voice" title="Read answers aloud" aria-pressed="false"></button>
+ <button class="voice" title="Read available answers with Kore" aria-pressed="false"></button>
  <button class="exit" aria-label="Close chat"></button>
  </div>
- <div class="scene"><div class="cosmos" aria-hidden="true"><div class="still"></div><canvas width="650" height="260"></canvas></div><div class="voice-status"></div></div>
+ <div class="scene"><div class="cosmos" aria-hidden="true"><div class="still"></div><canvas width="650" height="260"></canvas></div><div class="voice-status" role="status"></div></div>
  <div class="thread">
  <div class="hello"><small>Clark’s portfolio assistant</small><h3>What would you like to know about Clark?</h3><div class="choices"></div></div>
  <div role="log" aria-label="Conversation" aria-live="polite"></div>
@@ -81,14 +80,14 @@ box.onclick = (e) => {
 const audio = new Audio();
 let enabled = false;
 let narration: AbortController | undefined;
-let speaking = false;
+// Reuse the same Kore rendition for each single card for the life of this tab.
+const clips = new Map<string, Blob>();
+let retryVoiceAt = 0;
 let lastAnswer: Topic[] = [];
 let audioURL = "";
 function stop() {
   narration?.abort();
   narration = undefined;
-  if (speaking) window.speechSynthesis?.cancel();
-  speaking = false;
   audio.pause();
   if (audioURL) {
     URL.revokeObjectURL(audioURL);
@@ -101,66 +100,58 @@ async function readAnswer(topics: Topic[]) {
   stop();
   const controller = (narration = new AbortController());
   const status = get(".voice-status");
-  const text = topics.length
-    ? topics.map((t) => answers[t][0]).join(" ")
-    : welcome;
-  if (endpoint && topics.every((t) => narrated.includes(t))) {
-    status.textContent = "Preparing voice…";
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: await verifiedHeaders(
-          "voice",
-          get(".verification"),
-          controller.signal,
-        ),
-        body: JSON.stringify({ speak: topics.length ? topics : ["welcome"] }),
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(20000),
-        ]),
-      });
-      const data = response.ok ? (await response.json()).audio : null;
-      if (controller.signal.aborted) return;
-      if (typeof data === "string" && data) {
-        const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-        audioURL = URL.createObjectURL(
-          new Blob([bytes], { type: "audio/wav" }),
-        );
-        audio.src = audioURL;
-        await audio.play();
-        if (!controller.signal.aborted) status.textContent = "Gemini voice";
+  const speak = topics.length ? topics : ["welcome"];
+  const card = speak.length === 1 ? speak[0] : undefined;
+  let clip = card ? clips.get(card) : undefined;
+  if (!topics.every((t) => narrated.includes(t))) {
+    status.textContent = "Text-only answer";
+    return;
+  }
+  status.textContent = "Preparing Kore…";
+  try {
+    if (card === "tests") {
+      audio.src = import.meta.env.BASE_URL + "kore-aerodrop-tests.mp3";
+    } else {
+      if (!clip && endpoint && Date.now() >= retryVoiceAt) {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: await verifiedHeaders(
+            "voice",
+            get(".verification"),
+            controller.signal,
+          ),
+          body: JSON.stringify({ speak }),
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(20000),
+          ]),
+        });
+        const result = response.ok ? await response.json() : null;
+        if (controller.signal.aborted) return;
+        if (response.status === 429 || result?.status === 429)
+          retryVoiceAt = Date.now() + 5 * 60_000;
+        if (typeof result?.audio === "string" && result.audio) {
+          const bytes = Uint8Array.from(atob(result.audio), (c) =>
+            c.charCodeAt(0),
+          );
+          clip = new Blob([bytes], { type: "audio/wav" });
+        }
+      }
+      if (!clip) {
+        status.textContent = "Kore unavailable · Text only";
         return;
       }
-    } catch {
-      /* no hosted voice or the browser declined playback */
+      audioURL = URL.createObjectURL(clip);
+      audio.src = audioURL;
     }
-  }
-  if (controller.signal.aborted) return;
-  if (!window.speechSynthesis) {
-    status.textContent = "Speech unavailable";
-    return;
-  }
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "en-US";
-  speech.rate = 0.94;
-  speech.pitch = 0.91;
-  const local = window.speechSynthesis
-    .getVoices()
-    .find((v) => v.localService && v.lang.startsWith("en"));
-  if (local) speech.voice = local;
-  if (!local && topics.includes("contact")) {
-    status.textContent = "Contact details are shown below";
-    return;
-  }
-  speech.onend = speech.onerror = (event: SpeechSynthesisEvent) => {
+    await audio.play();
     if (controller.signal.aborted) return;
-    speaking = false;
-    status.textContent = event.type === "error" ? "Speech unavailable" : "";
-  };
-  status.textContent = "Browser voice";
-  speaking = true;
-  window.speechSynthesis.speak(speech);
+    if (card && clip) clips.set(card, clip);
+    status.textContent = "Kore speaking";
+  } catch {
+    if (!controller.signal.aborted)
+      status.textContent = "Kore unavailable · Text only";
+  }
 }
 audio.onended = stop;
 function soundLabel() {
@@ -196,9 +187,7 @@ function tick(now: number) {
       elapsed +=
         Math.min(dt, 70) * (box.hasAttribute("data-thinking") ? 0.003 : 0.001);
     const pulse =
-      !paused && (!audio.paused || speaking)
-        ? Math.sin((speaking ? elapsed : audio.currentTime) * 14) * 3
-        : 0;
+      !paused && !audio.paused ? Math.sin(audio.currentTime * 14) * 3 : 0;
     draw(elapsed, cursor, 10 + Math.sin(elapsed * 0.5) * 4 + pulse);
   }
   if (!paused) frame = requestAnimationFrame(tick);
@@ -340,7 +329,10 @@ async function ask(q: string) {
           previous:
             previous && narrated.includes(previous) ? previous : undefined,
         }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(14000)]),
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(14000),
+        ]),
       });
       if (response.ok) {
         const selected: unknown = (await response.json()).topics;
