@@ -4,6 +4,10 @@
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-01-01",
+  "durable_objects": {
+    "bindings": [{ "name": "DAILY", "class_name": "DailyBudget" }],
+  },
+  "migrations": [{ "tag": "v1-daily", "new_sqlite_classes": ["DailyBudget"] }],
   "ratelimits": [
     {
       "name": "LIMIT",

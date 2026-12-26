@@ -44,12 +44,12 @@ try {
   await field.fill("How did Clark test AeroDrop?");
   await field.press("Enter");
   const answer = dialog.locator(".reply").last();
-  await expect(answer).toContainText("UNKNOWN??? · Gemini", { timeout: 12000 });
+  await expect(answer).toContainText("UNKNOWN??? · Gemini", { timeout: 47000 });
   await expect(answer).toContainText("176");
   console.log("Gemini selected the AeroDrop testing evidence");
   const audioResponse = page.waitForResponse(
     (r) => r.request().method() === "POST" && r.url().endsWith("/api/chat"),
-    { timeout: 18000 },
+    { timeout: 53000 },
   );
   await dialog.getByRole("button", { name: "Voice off" }).click();
   const { audio, status } = await (await audioResponse).json();

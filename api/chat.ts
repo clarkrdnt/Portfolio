@@ -1,4 +1,5 @@
 import { vocabulary } from "../src/topics.ts";
+export { DailyBudget } from "./budget.ts";
 import { answers, narrated, welcome, type Topic } from "../src/answers.ts";
 const topics = Object.keys(answers);
 const prompt = `Match a professional portfolio question to one answer card. Use two only for two distinct requests. Return the ID before the colon, never the description. Use the previous topic only for follow-ups.
@@ -19,18 +20,20 @@ approach: work style and debugging
 goals: learning goals
 languages: spoken languages
 unknown: unrelated questions or missing evidence`;
-// Only approved project descriptions can reach speech synthesis.
-async function narrate(ids: unknown, key: string) {
-  if (
-    !Array.isArray(ids) ||
-    !ids.length ||
-    ids.length > 2 ||
-    !ids.every(
+function validSpeech(ids: unknown): ids is string[] {
+  return (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.length <= 2 &&
+    ids.every(
       (id) =>
         typeof id === "string" && (id === "welcome" || narrated.includes(id)),
     )
-  )
-    return Response.json({ audio: null });
+  );
+}
+// Only approved project descriptions can reach speech synthesis.
+async function narrate(ids: unknown, key: string) {
+  if (!validSpeech(ids)) return Response.json({ audio: null });
   const text = ids
     .map((id) =>
       id === "welcome"
@@ -87,10 +90,9 @@ async function narrate(ids: unknown, key: string) {
   }
   return Response.json({ audio: null });
 }
-export async function respond(data: unknown, key: string | undefined) {
-  if (!key) return Response.json({ topics: [] });
-  if (data && typeof data === "object" && "speak" in data)
-    return narrate(data.speak, key);
+function validChat(
+  data: unknown,
+): data is { ids: number[]; previous?: string } {
   const { ids, previous } = (data ?? {}) as {
     ids?: number[];
     previous?: string;
@@ -102,7 +104,15 @@ export async function respond(data: unknown, key: string | undefined) {
     ids.some((n) => !Number.isInteger(n) || !vocabulary[n]) ||
     (previous !== undefined && !topics.includes(previous))
   )
-    return new Response(null, { status: 400 });
+    return false;
+  return true;
+}
+export async function respond(data: unknown, key: string | undefined) {
+  if (!key) return Response.json({ topics: [] });
+  if (data && typeof data === "object" && "speak" in data)
+    return narrate(data.speak, key);
+  if (!validChat(data)) return new Response(null, { status: 400 });
+  const { ids, previous } = data;
   try {
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -156,6 +166,13 @@ export default {
     request: Request,
     env: {
       GEMINI_API_KEY: string;
+      TURNSTILE_SECRET: string;
+      DAILY: {
+        idFromName(name: string): unknown;
+        get(id: unknown): {
+          fetch(url: string, init: RequestInit): Promise<Response>;
+        };
+      };
       LIMIT: { limit: (arg: { key: string }) => Promise<{ success: boolean }> };
       BURST: { limit: (arg: { key: string }) => Promise<{ success: boolean }> };
     },
@@ -169,7 +186,8 @@ export default {
     const headers = {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, X-Turnstile-Token",
+      "Access-Control-Max-Age": "600",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       Vary: "Origin",
@@ -198,9 +216,61 @@ export default {
     ) {
       return new Response(null, { status: 400, headers });
     }
+    const voice = "speak" in body;
+    if (
+      voice
+        ? Object.keys(body).length !== 1 || !validSpeech(body.speak)
+        : !validChat(body)
+    ) {
+      return new Response(null, { status: 400, headers });
+    }
+    const token = request.headers.get("X-Turnstile-Token");
+    if (!token || token.length > 2048 || !env.TURNSTILE_SECRET)
+      return new Response(null, { status: 403, headers });
     // Share an extra budget across callers in each Cloudflare location.
     if (!(await env.BURST.limit({ key: "portfolio" })).success)
       return new Response(null, { status: 429, headers });
+    if (!env.GEMINI_API_KEY)
+      return new Response(null, { status: 503, headers });
+    const kind = voice ? "voice" : "chat";
+    try {
+      const verify = await fetch(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        {
+          method: "POST",
+          signal: AbortSignal.timeout(4500),
+          body: new URLSearchParams({
+            secret: env.TURNSTILE_SECRET,
+            response: token,
+            remoteip: ip,
+          }),
+        },
+      );
+      if (!verify.ok) return new Response(null, { status: 503, headers });
+      const check = await verify.json();
+      if (
+        check.success !== true ||
+        check.hostname !== new URL(origin).hostname ||
+        check.action !== kind
+      )
+        return new Response(null, { status: 403, headers });
+      const bytes = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(token),
+      );
+      const digest = btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      const ledger = env.DAILY.get(env.DAILY.idFromName("portfolio"));
+      const slot = await ledger.fetch("https://budget/" + kind, {
+        headers: { "X-Digest": digest },
+      });
+      if (slot.status !== 200)
+        return new Response(null, {
+          status: slot.status === 429 ? 429 : 403,
+          headers,
+        });
+    } catch {
+      return new Response(null, { status: 503, headers });
+    }
     const res = await respond(body, env.GEMINI_API_KEY);
     return new Response(res.body, {
       status: res.status,

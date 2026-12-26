@@ -19,6 +19,7 @@ import {
   type Target,
 } from "./answers";
 import { keywords } from "./topics";
+import { verifiedHeaders } from "./turnstile";
 
 const box = document.createElement("dialog");
 box.className = "unknown";
@@ -35,6 +36,7 @@ box.innerHTML = `
  <div role="log" aria-label="Conversation" aria-live="polite"></div>
  <div class="pending" role="status"></div>
  </div>
+ <div class="verification"></div>
  <div class="composer">
  <form><input aria-label="Ask about Clark" autofocus autocomplete="off" placeholder="Ask about Clark…" maxlength="320" required><button class="send" aria-label="Send question" disabled></button></form>
  <div class="foot"><span>Answers from Clark’s portfolio</span><button class="reset" hidden>Clear chat</button></div>
@@ -107,11 +109,15 @@ async function readAnswer(topics: Topic[]) {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await verifiedHeaders(
+          "voice",
+          get(".verification"),
+          controller.signal,
+        ),
         body: JSON.stringify({ speak: topics.length ? topics : ["welcome"] }),
         signal: AbortSignal.any([
           controller.signal,
-          AbortSignal.timeout(13000),
+          AbortSignal.timeout(20000),
         ]),
       });
       const data = response.ok ? (await response.json()).audio : null;
@@ -324,13 +330,17 @@ async function ask(q: string) {
     ) {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await verifiedHeaders(
+          "chat",
+          get(".verification"),
+          controller.signal,
+        ),
         body: JSON.stringify({
           ids,
           previous:
             previous && narrated.includes(previous) ? previous : undefined,
         }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7200)]),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(14000)]),
       });
       if (response.ok) {
         const selected: unknown = (await response.json()).topics;

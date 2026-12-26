@@ -232,6 +232,12 @@ dialog.unknown {
 .unknown .actions svg {
   width: 15px;
 }
+.unknown .verification {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  line-height: 0;
+}
 .unknown .composer {
   padding: 10px 16px 14px;
 }
