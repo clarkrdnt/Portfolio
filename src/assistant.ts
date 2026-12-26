@@ -1,3 +1,4 @@
+import { createNarrator } from "./narration";
 import "./assistant.css";
 import {
   ArrowUp,
@@ -80,86 +81,37 @@ box.onclick = (e) => {
 const audio = new Audio();
 const scene = assistantScene(box, field, audio);
 let enabled = false;
-let narration: AbortController | undefined;
-// Reuse the same Kore rendition for each single card for the life of this tab.
-const clips = new Map<string, Blob>();
-let retryVoiceAt = 0;
 let lastAnswer: Topic[] = [];
-let audioURL = "";
-function stop() {
-  scene.stop();
-  narration?.abort();
-  narration = undefined;
-  audio.pause();
-  if (audioURL) {
-    URL.revokeObjectURL(audioURL);
-    audioURL = "";
-  }
-  get(".voice-status").textContent = "";
-}
-async function readAnswer(topics: Topic[]) {
-  if (!enabled || !box.open || document.hidden) return;
-  stop();
-  const controller = (narration = new AbortController());
-  const status = get(".voice-status");
-  const speak = topics.length ? topics : ["welcome"];
-  const card = speak.length === 1 ? speak[0] : undefined;
-  let clip = card ? clips.get(card) : undefined;
-  if (!topics.every((t) => narrated.includes(t))) {
-    status.textContent = "Text-only answer";
+const { stop, play } = createNarrator(audio, scene, get(".voice-status"));
+function readAnswer(
+  topics: Topic[],
+  reveal?: (index: number, words: string, last: boolean) => void,
+) {
+  if (!enabled || !box.open || document.hidden) {
+    topics.forEach((id, i) => reveal?.(i, answers[id][0], true));
     return;
   }
-  function unavailable() {
-    if (controller.signal.aborted) return;
-    scene.unavailable();
-    status.textContent = "Kore unavailable · Text only";
-  }
-  status.textContent = "Preparing Kore…";
-  try {
-    if (card === "tests") {
-      audio.src = import.meta.env.BASE_URL + "kore-aerodrop-tests.mp3";
-      scene.recording();
-    } else if (!clip && endpoint && Date.now() >= retryVoiceAt) {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: await verifiedHeaders(
-          "voice",
-          get(".verification"),
-          controller.signal,
-        ),
-        body: JSON.stringify({ speak }),
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(20000),
-        ]),
-      });
-      const result = response.ok ? await response.json() : null;
-      if (controller.signal.aborted) return;
-      if (response.status === 429 || result?.status === 429)
-        retryVoiceAt = Date.now() + 5 * 60_000;
-      if (typeof result?.audio === "string" && result.audio) {
-        const bytes = Uint8Array.from(atob(result.audio), (c) =>
-          c.charCodeAt(0),
-        );
-        clip = new Blob([bytes], { type: "audio/wav" });
-      }
+  if (!topics.length) return play(["welcome"]);
+  const tracks = topics.filter((id) => id !== "contact");
+  // Keep contact details silent without skipping a companion recording.
+  let index = 0;
+  function showContacts() {
+    while (topics[index] === "contact") {
+      reveal?.(index, answers.contact[0], true);
+      index++;
     }
-    if (controller.signal.aborted) return;
-    if (card !== "tests") {
-      if (!clip) return unavailable();
-      scene.voice(clip, controller.signal);
-      audioURL = URL.createObjectURL(clip);
-      audio.src = audioURL;
-    }
-    await audio.play();
-    if (controller.signal.aborted) return;
-    if (card && clip) clips.set(card, clip);
-    status.textContent = "Kore speaking";
-  } catch {
-    unavailable();
   }
+  if (!tracks.length) return showContacts();
+  if (!reveal) return play(tracks);
+  play(tracks, (words, last) => {
+    showContacts();
+    reveal(index, words, last);
+    if (last) {
+      index++;
+      showContacts();
+    }
+  });
 }
-audio.onended = stop;
 function soundLabel() {
   voice.replaceChildren(
     icon(enabled ? Volume2 : VolumeX),
@@ -171,7 +123,7 @@ soundLabel();
 voice.onclick = () => {
   enabled = !enabled;
   soundLabel();
-  if (enabled && !request) void readAnswer(lastAnswer);
+  if (enabled && !request) readAnswer(lastAnswer);
   else stop();
 };
 
@@ -321,29 +273,38 @@ async function ask(q: string) {
   name.textContent = gemini ? "UNKNOWN??? · Gemini" : "UNKNOWN???";
   reply.append(name);
   const used = new Set<Target>();
-  for (const topic of topics) {
-    const [answer, target] = answers[topic];
-    const text = document.createElement("p");
-    text.textContent = answer;
-    reply.append(text);
-    if (!used.has(target)) reply.append(links(target));
-    used.add(target);
-  }
-  log.append(reply);
-  if (log.childElementCount > 30) {
-    log.firstChild?.remove();
-    log.firstChild?.remove();
-  }
-  pending.textContent = "";
-  delete box.dataset.thinking;
+  const paragraphs = topics.map(() => document.createElement("p"));
   request = undefined;
   ready();
   lastAnswer = topics;
-  scene.reply();
-  void readAnswer(topics);
-  scroll();
-  if (reply.offsetHeight > thread.clientHeight)
-    reply.scrollIntoView({ block: "start", behavior: "instant" });
+  readAnswer(topics, (index, words, last) => {
+    if (!user.isConnected) return;
+    const first = !reply.isConnected;
+    const follow =
+      first ||
+      thread.scrollHeight - thread.scrollTop - thread.clientHeight < 36;
+    if (first) {
+      pending.textContent = "";
+      delete box.dataset.thinking;
+      log.append(reply);
+      if (log.childElementCount > 30) {
+        log.firstChild?.remove();
+        log.firstChild?.remove();
+      }
+      scene.reply();
+    }
+    const p = paragraphs[index];
+    if (!p.isConnected) reply.append(p);
+    p.append(words);
+    const target = answers[topics[index]][1];
+    if (last && !used.has(target)) {
+      reply.append(links(target));
+      used.add(target);
+    }
+    if (follow) scroll();
+    if (first && reply.offsetHeight > thread.clientHeight)
+      reply.scrollIntoView({ block: "start", behavior: "instant" });
+  });
 }
 function cancel() {
   stop();

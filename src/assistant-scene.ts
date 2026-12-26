@@ -2,7 +2,6 @@ import { setup } from "./disk";
 import shader from "./assistant.frag?raw";
 import { lightGraphics, compactView } from "./quality";
 import data from "./kore-levels.txt?raw";
-import { analyzeVoice } from "./voice-motion";
 
 export function assistantScene(
   box: HTMLDialogElement,
@@ -12,7 +11,7 @@ export function assistantScene(
   const canvas = box.querySelector("canvas")!;
   const still = box.querySelector<HTMLElement>(".still")!;
   let interval = 1000 / 30;
-  const savedLevels = atob(data.trim());
+  const tracks: Record<string, string> = JSON.parse(data);
   function resize() {
     const compact = lightGraphics || compactView.matches;
     interval = 1000 / (compact ? 24 : 30);
@@ -48,7 +47,7 @@ export function assistantScene(
     const seconds = frozen ? 0 : Math.min(80, dt) / 1000;
     const ease = 1 - Math.exp(-seconds * 8);
     const thinking = box.hasAttribute("data-thinking");
-    const talking = !audio.paused && !audio.ended;
+    const talking = !audio.paused && !audio.ended && audio.readyState >= 3;
     const volume = talking && levelAt ? levelAt(audio.currentTime) : 0;
     if (frozen) {
       mood.fill(0);
@@ -162,19 +161,14 @@ export function assistantScene(
       mood.fill(0);
       sync();
     },
-    recording() {
+    recording(track: string) {
+      const savedLevels = atob(tracks[track]);
       levelAt = (seconds) =>
         savedLevels.charCodeAt(Math.floor(seconds * 40)) / 255 || 0;
     },
     reply() {
       opening = false;
       waveStart = performance.now();
-    },
-    voice(clip: Blob, signal: AbortSignal) {
-      if (paused()) return;
-      void analyzeVoice(clip).then((read) => {
-        if (!signal.aborted) levelAt = read;
-      });
     },
     unavailable() {
       unavailable = true;

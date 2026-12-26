@@ -13,20 +13,3 @@ export function voiceEnvelope(pcm: Float32Array, rate: number) {
   }
   return (seconds: number) => levels[Math.floor((seconds * rate) / step)] ?? 0;
 }
-
-const envelopes = new WeakMap<Blob, Promise<(seconds: number) => number>>();
-export function analyzeVoice(clip: Blob) {
-  let cached = envelopes.get(clip);
-  if (!cached) {
-    cached = clip
-      .arrayBuffer()
-      .then(async (bytes) => {
-        const context = new OfflineAudioContext(1, 1, 16000);
-        const audio = await context.decodeAudioData(bytes);
-        return voiceEnvelope(audio.getChannelData(0), audio.sampleRate);
-      })
-      .catch(() => () => 0);
-    envelopes.set(clip, cached);
-  }
-  return cached;
-}

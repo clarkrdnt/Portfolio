@@ -41,9 +41,20 @@ try {
       .toBeGreaterThan(0);
     await article.getByRole("button", { name: /Back to photos/ }).click();
   }
+  await page.getByRole("button", { name: /Ask Clark/ }).click();
+  const chat = page.getByRole("dialog", { name: "UNKNOWN???" });
+  await chat.getByRole("button", { name: "Voice off" }).click();
+  await expect(chat.locator(".voice-status")).toHaveText("Kore speaking");
+  const recording = page.waitForResponse("**/Portfolio/kore/ojt.mp3");
+  await chat.getByRole("button", { name: /available for OJT/ }).click();
+  expect((await recording).ok()).toBe(true);
+  await expect(chat.locator(".reply")).toContainText("open to");
+  await expect(chat.locator(".voice-status")).toHaveText("Kore speaking");
+  await chat.getByRole("button", { name: "Voice on" }).click();
+  await expect(chat.locator(".reply")).toContainText("required hours");
   expect(errors).toEqual([]);
   console.log(
-    "Verified the Pages preview, sky textures, intro audio path and all three videos.",
+    "Verified the Pages preview, sky textures, intro audio path, all three videos and Kore playback.",
   );
 } finally {
   await browser?.close();

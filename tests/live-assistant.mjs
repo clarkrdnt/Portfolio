@@ -1,6 +1,5 @@
-// Opt in with a running dev server or --pages. This consumes Gemini and TTS quota.
+// Opt in with a running dev server or --pages. This consumes Gemini chat quota.
 import { chromium, expect } from "@playwright/test";
-import { writeFile } from "node:fs/promises";
 
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -57,32 +56,15 @@ try {
   console.log("Recorded Kore playback passed without a TTS call");
   await dialog.getByRole("button", { name: "Voice on" }).click();
   await dialog.getByRole("button", { name: "Clear chat" }).click();
-  const audioResponse = page.waitForResponse(
-    (r) => r.request().method() === "POST" && r.url().endsWith("/api/chat"),
-    { timeout: 53000 },
-  );
   await dialog.getByRole("button", { name: "Voice off" }).click();
-  const { audio, status } = await (await audioResponse).json();
-  if (!audio)
-    throw new Error(
-      "Kore returned no audio, status " + (status ?? "unavailable"),
-    );
-  const wav = Buffer.from(audio, "base64");
-  expect(wav.toString("ascii", 0, 4)).toBe("RIFF");
+  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
   await expect
     .poll(() => page.evaluate(() => window.testPlayer.currentTime))
-    .toBeGreaterThan(0.4);
-  await expect(dialog.locator(".voice-status")).toHaveText("Kore speaking");
-  console.log(
-    "Kore playing, duration",
-    await page.evaluate(() => window.testPlayer.duration),
-  );
-  if (process.env.SAVE_KORE_SAMPLE === "1")
-    await writeFile(".preview/kore-welcome.wav", wav);
+    .toBeGreaterThan(0);
+  expect(requests).toBe(beforePlayback);
   await dialog.getByRole("button", { name: "Voice on" }).click();
   expect(await page.evaluate(() => window.testPlayer.paused)).toBe(true);
   expect(errors).toEqual([]);
-  console.log("Stop control passed");
 } finally {
   await browser.close();
 }

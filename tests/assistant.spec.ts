@@ -34,8 +34,9 @@ test("Kore is opt-in, never swaps speakers, and stops on clear or close", async 
     window.Audio = class extends Base {
       constructor() {
         super();
-        this.onplaying = () =>
-          document.body.setAttribute("data-audio", "playing");
+        this.addEventListener("playing", () =>
+          document.body.setAttribute("data-audio", "playing"),
+        );
         this.onpause = () => document.body.setAttribute("data-audio", "paused");
       }
     };
@@ -57,9 +58,7 @@ test("Kore is opt-in, never swaps speakers, and stops on clear or close", async 
   const panel = page.getByRole("dialog", { name: "UNKNOWN???" });
   await expect(panel.getByRole("button", { name: "Voice off" })).toBeVisible();
   await panel.getByRole("button", { name: "Voice off" }).click();
-  await expect(panel.locator(".voice-status")).toContainText(
-    "Kore unavailable",
-  );
+  await expect(panel.locator(".voice-status")).toContainText("Kore speaking");
   await expect(page.locator("body")).not.toHaveAttribute("data-spoken", /.+/);
   await page.setViewportSize({ width: 740, height: 360 });
   await expect(panel.locator(".voice-status")).toBeVisible({ timeout: 1500 });
