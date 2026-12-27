@@ -58,18 +58,20 @@ def section(value):
     y -= 25
 
 
-# Snapshot of the eight-case Playwright run documented in the README.
+# Snapshot of the Playwright runs documented in the README.
 start("QA", "Portfolio QA report")
 text("Portfolio QA report", 24, "Bold", ink)
-text("23 Dec 2026", 10.5, right=True)
+text("27 Dec 2026", 10.5, right=True)
 y -= 23
 text(name, 12, "Bold", blue)
 text("Chrome   /   Playwright   /   Windows", 10, right=True)
 y -= 27
-paragraph("These eight automated checks cover a production build of the portfolio. The test plan prioritizes access to projects and contact details, then checks keyboard, touch, and reduced-motion behavior.")
-section("Regression run")
+paragraph("I tested the production build for access to project evidence, résumé downloads and contact details. I also checked keyboard navigation, touch gestures and motion preferences.")
+section("Full suite   /   63 of 63 passed")
+paragraph("Two new tests block requests to Render and play the SafeDegrees and SynithAI walkthroughs on the portfolio. Both videos played without contacting the demo servers.")
+section("Selected checks   /   Separate rerun")
 text("8 of 8 passed", 14, "Bold", ink)
-text("One worker   ·   9.7 seconds   ·   Emulated phone sizes", 10, right=True)
+text("One worker   ·   Two for the full suite", 10, right=True)
 y -= 24
 for number, subject, expected in [
     ("01", "Phone layout", "Both home actions fit on the first screen at all nine sizes."),
@@ -86,19 +88,19 @@ for number, subject, expected in [
     text(expected, 10, left=x+138)
     text("Pass", 10, "Bold", "#146354", right=True)
     rule()
-    y -= 30
+    y -= 25
 section("Test investigation   /   SafeDegrees gallery")
 text("Automated swipe missed the photo", 13, "Bold", ink)
 text("Resolved and retested", 10.5, "Bold", "#146354", right=True)
 y -= 21
 paragraph("At 390 × 844 pixels, open the SafeDegrees section and swipe left across the center of the first photo. The second photo should appear and the zoom dialog should stay closed.")
 y -= 6
-paragraph("Seven of eight checks passed on the first run. The gallery stayed on photo 1 of 8. The added project copy pushed the photo center to about 927 px from the top, beyond the 844 px viewport. The automated swipe missed its target.")
+paragraph("The original regression moved the photo center to 927 px. Adding the walkthrough link brought the issue back at about 870 px, below the screen. A swipe at that position missed the photo.")
 y -= 6
-paragraph("The shorter project summary and loading note brought the photo center back to about 788 px. The original swipe test then reached photo 2 of 8. The gallery code and swipe test stayed the same.")
+paragraph("I shortened the summary and loading note. The photo center moved to about 795 px and swiping reached photo 2 of 8. The new tests also check the photo position on both projects.")
 section("Layout defect   /   Mobile homepage")
-paragraph("On a 320 × 568 screen, View projects fell below the fold. Severity was low because scrolling still worked. I prioritized the fix so recruiters could reach both actions immediately. Reducing the space reserved for the sky brought both buttons into view. Check 01 now covers nine portrait and landscape sizes.")
+paragraph("At 320 × 568, View projects required scrolling. I reduced the space above it so both home actions fit. Check 01 covers nine portrait and landscape sizes.")
 section("Coverage limits")
-paragraph("These checks cover the portfolio interface in Chrome. Physical phones, mobile Safari, and the linked projects’ own test suites were outside this run.")
+paragraph("Chrome on Windows with desktop and emulated phone sizes. This run excludes physical devices, Safari, live AI responses and external apps.")
 print("QA baseline", y)
 page.save()

@@ -2769,11 +2769,32 @@ html:not(.paused) .button:active {
   margin-top: 10px;
 }
 /* Project evidence and supporting skills */
-.demo-note {
-  margin-top: 10px;
+.project-copy .demo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  margin-top: 8px;
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
+}
+.walkthrough {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--blue);
+  font-weight: 700;
+  min-height: 44px;
+}
+.walkthrough svg {
+  width: 18px;
+  height: 18px;
+}
+.walkthrough:is(:hover, :focus-visible) {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .skills-list summary {
   cursor: pointer;

@@ -158,3 +158,50 @@ test("mobile stars and disk continue after the intro and respect the pause contr
     await page.close();
   }
 });
+
+for (const [project, seconds, source] of [
+  ["SafeDegrees", 44, "esp32_temp_alarm.ino#L460"],
+  ["SynithAI", 42, "6132b6085106b4c5c6c226c00a7d8291d32333d7"],
+] as const) {
+  test(
+    project +
+      " offers evidence and an on-site walkthrough without contacting the demo",
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      let requested = false;
+      await page.context().route("https://*.onrender.com/**", (route) => {
+        requested = true;
+        return route.abort();
+      });
+      await page.goto("/#projects");
+      const card = page.getByRole("article", { name: project });
+      const film = card.locator("video");
+      await page.evaluate(() => document.fonts.ready);
+      await card.evaluate((el) =>
+        el.scrollIntoView({ block: "start", behavior: "instant" }),
+      );
+      const viewer = (await card.locator(".viewer").boundingBox())!;
+      expect(viewer.y + viewer.height / 2).toBeLessThan(844);
+      await expect(card.locator(".case-proof")).toHaveAttribute(
+        "href",
+        new RegExp(source + "$"),
+        { timeout: 1500 },
+      );
+      await expect(film).not.toHaveAttribute("src", /.+/);
+      const shortcut = card.getByRole("button", {
+        name: "Watch " + seconds + "s walkthrough",
+      });
+      await shortcut.press("Enter");
+      await expect(film).toBeFocused();
+      await expect
+        .poll(() => film.evaluate((v) => v.currentTime))
+        .toBeGreaterThan(0);
+      await shortcut.click();
+      await expect(film).toBeFocused();
+      await card.getByRole("button", { name: "Back to photos" }).click();
+      await expect(film).toBeHidden();
+      expect(await film.evaluate((v) => v.paused)).toBe(true);
+      expect(requested).toBe(false);
+    },
+  );
+}

@@ -1,16 +1,16 @@
 # Lurinylle Clark B. Ardiente · Software development & QA
 
-[Portfolio](https://clarkrdnt.github.io/Portfolio/) · [Résumé](public/Clark-Ardiente-Resume.pdf) · [QA report](public/Clark-Ardiente-QA.pdf)
+[Portfolio](https://clarkrdnt.github.io/Portfolio/) · [Skip intro](https://clarkrdnt.github.io/Portfolio/#home) · [Résumé](public/Clark-Ardiente-Resume.pdf) · [QA report](public/Clark-Ardiente-QA.pdf)
 
 ![I build software, prototype hardware, and test both.](public/share.jpg)
 
 I’m a BSIT student at the University of Cebu Lapu-Lapu and Mandaue. I’m looking for an OJT placement in software development or QA in Cebu or remotely.
 
-| Team project | My work |
-| --- | --- |
-| [AeroDrop](https://github.com/Rzenz/AeroDrop) | Flutter account features and contributions to the team's [automated test suite](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) |
-| [SafeDegrees](https://github.com/Rzenz/SafeDegrees) | ESP32 integration, spoken temperature alerts and device discovery |
-| [SynithAI](https://github.com/VanquishVoid/SynithAI) | React player, account storage with Neon PostgreSQL, Gemini recommendations and Stripe payments |
+| Team project                                         | My work                                                                                                                                                                                                                     |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [AeroDrop](https://github.com/Rzenz/AeroDrop)        | Flutter account features and contributions to the team's [automated test suite](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f)                                                          |
+| [SafeDegrees](https://github.com/Rzenz/SafeDegrees)  | ESP32 integration, spoken temperature alerts and device discovery ([team firmware](https://github.com/Rzenz/SafeDegrees/blob/bb6ca6dc8a255101d9d50b836a873a448cc6ab5c/firmware/esp32_temp_alarm/esp32_temp_alarm.ino#L460)) |
+| [SynithAI](https://github.com/VanquishVoid/SynithAI) | React player, account storage with Neon PostgreSQL, Gemini recommendations, Stripe sandbox payments and [stream error handling](https://github.com/VanquishVoid/SynithAI/commit/6132b6085106b4c5c6c226c00a7d8291d32333d7)   |
 
 ## About this site
 
@@ -86,15 +86,16 @@ The header downloads the résumé. The home and contact sections offer email cop
 
 - Export the two-page résumé from the private Word master in `profiles/Clark-Ardiente-Resume.docx` to `public/Clark-Ardiente-Resume.pdf`. Keep the Word file out of Git. Check both pages, the contact details and the embedded links before publishing.
 - To regenerate the one-page QA report at `public/Clark-Ardiente-QA.pdf`, run `py -3 scripts/application_pdfs.py` from the project root with ReportLab and Windows Arial fonts. The script only writes the QA report. Vite serves both PDFs as static files and requires no Python.
-- AeroDrop’s [team test commit](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) documents the case counts. The separate QA report records eight checks on this portfolio. It is a dated snapshot. Verify new results and update the source before changing the report date or results.
+- AeroDrop’s [team test commit](https://github.com/Rzenz/AeroDrop/commit/80ec37819c58b974bbf51fd3eadea7577b528c2f) documents the case counts. The separate QA report covers 63 portfolio checks and a separate rerun of eight of those checks. It is a dated snapshot. Verify new results and update the source before changing the report date or results.
 
-To rerun the QA sample with Chrome, use the following command.
+Run the full suite and the selected sample in Chrome. After confirming both results, update the snapshot in `scripts/application_pdfs.py` and regenerate it with `python scripts/application_pdfs.py` (requires ReportLab).
 
 ```sh
+npm test -- --workers=2
 npm test -- --workers=1 -g 'both hero actions|a blocked clipboard|mobile menu is keyboard|no black hole controls|case navigation keeps|the black hole starts still|touch drag on the photo|home shortcuts download'
 ```
 
-The project index links to the three projects by name. The summaries show contributions and technologies before the galleries on narrow screens. AeroDrop and SafeDegrees open with the team and prototype photos. Initial section links jump directly to their targets. Later jumps scroll smoothly while motion is enabled.
+The project index links to the three projects by name. The summaries show contributions and technologies before the galleries on narrow screens. AeroDrop opens with a drop-zone still from the explainer. SafeDegrees and SynithAI offer local video walkthroughs beside the demo links so visitors can see the projects during a cold start. Initial section links jump directly to their targets. Later jumps scroll smoothly while motion is enabled.
 
 ## Update content
 

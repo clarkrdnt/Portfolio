@@ -255,7 +255,7 @@
                   href="https://github.com/Rzenz/AeroDrop/blob/80ec37819c58b974bbf51fd3eadea7577b528c2f/test/unit_testing/change_password_case_025_test.dart"
                   target="_blank"
                   rel="noopener"
-                  >CASE-025 · Testing password reuse<i
+                  >Team test · CASE-025 password reuse<i
                     data-lucide="arrow-up-right"
                   ></i
                 ></a>
@@ -461,8 +461,7 @@
               <div class="project-copy">
                 <p class="lead">Spoken water temperature alerts.</p>
                 <p>
-                  People with reduced temperature sensitivity can hear a warning
-                  before touching water that’s too hot or cold.
+                  Hear a warning before touching water that’s too hot or cold.
                 </p>
                 <ul class="highlights">
                   <li>
@@ -472,8 +471,17 @@
                     Added Bluetooth voice alerts and a
                     <strong>cloud fallback</strong> when Wi-Fi discovery fails.
                   </li>
-                  <li>Built an Android widget and exportable PDF reports.</li>
+                  <li>Built an Android widget and PDF exports.</li>
                 </ul>
+                <a
+                  class="case-proof"
+                  href="https://github.com/Rzenz/SafeDegrees/blob/bb6ca6dc8a255101d9d50b836a873a448cc6ab5c/firmware/esp32_temp_alarm/esp32_temp_alarm.ino#L460"
+                  target="_blank"
+                  rel="noopener"
+                  >Team firmware · Device discovery<i
+                    data-lucide="arrow-up-right"
+                  ></i
+                ></a>
                 <p class="project-tech">
                   ESP32 · DS18B20 · Flutter · Bluetooth
                 </p>
@@ -497,7 +505,10 @@
                   ></a>
                 </div>
                 <p class="demo-note">
-                  The live demo may take a moment to load.
+                  Demo slow to start?
+                  <button type="button" class="walkthrough">
+                    <i data-lucide="circle-play"></i>Watch 44s walkthrough
+                  </button>
                 </p>
               </div>
               <div class="media" role="group" aria-label="SafeDegrees gallery">
@@ -790,17 +801,22 @@
                   discover music by mood.
                 </p>
                 <ul class="highlights">
-                  <li>
-                    Connected the React player to a Node.js and Express API.
-                  </li>
-                  <li>
-                    Helped build sign-in and stored accounts in Neon PostgreSQL.
-                  </li>
+                  <li>Connected the React player to an Express API.</li>
+                  <li>Helped build sign-in with Neon PostgreSQL.</li>
                   <li>
                     Integrated <strong>Gemini recommendations</strong> and
                     tested payments in Stripe’s sandbox.
                   </li>
                 </ul>
+                <a
+                  class="case-proof"
+                  href="https://github.com/VanquishVoid/SynithAI/commit/6132b6085106b4c5c6c226c00a7d8291d32333d7"
+                  target="_blank"
+                  rel="noopener"
+                  >My fix · Audio streaming errors<i
+                    data-lucide="arrow-up-right"
+                  ></i
+                ></a>
                 <p class="project-tech">
                   React · Node.js · Neon PostgreSQL · Gemini · Stripe
                 </p>
@@ -824,7 +840,10 @@
                   ></a>
                 </div>
                 <p class="demo-note">
-                  The live demo may take a moment to load.
+                  Demo slow to start?
+                  <button type="button" class="walkthrough">
+                    <i data-lucide="circle-play"></i>Watch 42s walkthrough
+                  </button>
                 </p>
               </div>
               <div class="media" role="group" aria-label="SynithAI gallery">
@@ -1168,9 +1187,11 @@
           <div class="availability">Open for OJT · Cebu, PH</div>
           <h2 id="contact-title">Let’s work <span>together.</span></h2>
           <p class="invitation">
-            I’m looking for a software development, QA, or IT internship where I
-            can contribute to a project and learn from the team.<span
-              >I can work on-site or hybrid in Cebu, or remotely.</span
+            I’m looking for an internship in software development or quality
+            assurance. I’d like to build features, test them, and learn from the
+            team.<span
+              >I’m available for on-site or hybrid work in Cebu and for remote
+              roles.</span
             >
           </p>
           <div class="email">
@@ -1455,6 +1476,15 @@
           the device over Wi-Fi using mDNS and UDP. If discovery fails, the app
           falls back to the cloud.
         </p>
+        <a
+          class="case-proof"
+          href="https://github.com/Rzenz/SafeDegrees/blob/bb6ca6dc8a255101d9d50b836a873a448cc6ab5c/firmware/esp32_temp_alarm/esp32_temp_alarm.ino#L460"
+          target="_blank"
+          rel="noopener"
+          >See how the ESP32 answers discovery requests<i
+            data-lucide="arrow-up-right"
+          ></i
+        ></a>
         <h3>Android widget and temperature history</h3>
         <p>
           I built a home screen widget for the latest reading and added PDF
@@ -1547,6 +1577,18 @@
           helped implement sign-in and used Neon PostgreSQL to store account
           data between sessions.
         </p>
+        <p>
+          When an audio or cover image transfer failed, the server could try to
+          send a second response. I changed both routes to send a 404 only if
+          the response headers had not already gone out.
+        </p>
+        <a
+          class="case-proof"
+          href="https://github.com/VanquishVoid/SynithAI/commit/6132b6085106b4c5c6c226c00a7d8291d32333d7"
+          target="_blank"
+          rel="noopener"
+          >View my fix on GitHub<i data-lucide="arrow-up-right"></i
+        ></a>
         <h3>Music recommendations</h3>
         <p>
           I used Gemini to recommend tracks from the catalog based on the

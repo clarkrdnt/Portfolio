@@ -81,17 +81,24 @@ export function setupMedia(gallery: HTMLElement) {
     else select(index + (e.key === "ArrowLeft" ? -1 : 1));
     thumbs[index].focus();
   });
+  function playWalkthrough() {
+    select(last);
+    video.focus({ preventScroll: true });
+    video.scrollIntoView({ block: "center" });
+    void video.play().catch(() => {
+      /* Native controls remain available. */
+    });
+  }
+  const shortcut = gallery
+    .closest("article")
+    ?.querySelector<HTMLButtonElement>(".walkthrough");
+  if (shortcut) shortcut.onclick = playWalkthrough;
   watch.onclick = () => {
     if (index === last) {
       select(lastPhoto);
       return;
     }
-    select(last);
-    video.focus({ preventScroll: true });
-    video.scrollIntoView({ block: "nearest" });
-    void video.play().catch(() => {
-      /* Native controls remain available. */
-    });
+    playWalkthrough();
   };
   video.onplay = () => {
     for (const other of document.querySelectorAll("video"))
