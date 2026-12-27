@@ -1,5 +1,4 @@
-// Compiled only for the assistant. Coordinates share the disk's projected
-// center and tilt, so the dust follows it when the viewer moves.
+// Shared sky lighting follows the projected center and tilt of both disks.
 uniform vec4 mood; // typing, thinking, speaking, syllable level
 uniform vec3 transient; // expanding wave progress, unavailable, orbit time
 

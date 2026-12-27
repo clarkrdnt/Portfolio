@@ -1,5 +1,4 @@
 import { setup } from "./disk";
-import shader from "./assistant.frag?raw";
 import { lightGraphics, compactView } from "./quality";
 import data from "./kore-levels.txt?raw";
 
@@ -129,7 +128,7 @@ export function assistantScene(
   async function prepare() {
     const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
     if (!gl) return;
-    draw = await setup(gl, { shader, mood, transient });
+    draw = await setup(gl, { mood, transient });
     still.hidden = !!draw;
     sync();
   }

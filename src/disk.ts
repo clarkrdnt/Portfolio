@@ -1,3 +1,4 @@
+import lighting from "./assistant.frag?raw";
 import { createProgram } from "./program";
 import { lightGraphics, compactView } from "./quality";
 import { traceRays } from "./rays";
@@ -12,14 +13,9 @@ void main() {
 
 export async function setup(
   gl: WebGL2RenderingContext,
-  scene?: { shader: string; mood: Float32Array; transient: Float32Array },
+  scene?: { mood: Float32Array; transient: Float32Array },
 ) {
-  const source = scene
-    ? fragment.replace(
-        "// ASSISTANT_LIGHTING",
-        "#define ASSISTANT\n" + scene.shader,
-      )
-    : fragment;
+  const source = fragment.replace("// DISK_LIGHTING", lighting);
   const program = await createProgram(gl, vertex, source);
   if (!program) return null;
   const time = gl.getUniformLocation(program, "time");
@@ -69,16 +65,23 @@ export async function setup(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.uniform1i(gl.getUniformLocation(program, "rays"), 1);
-  const mood = scene && gl.getUniformLocation(program, "mood");
-  const transient = scene && gl.getUniformLocation(program, "transient");
+  const mood = gl.getUniformLocation(program, "mood");
+  const transient = gl.getUniformLocation(program, "transient");
   const cursor = gl.getUniformLocation(program, "cursor");
   const inclination = gl.getUniformLocation(program, "inclination");
   return (elapsed: number, position: Float32Array, degrees: number) => {
     gl.uniform1f(inclination, ((degrees % 360) * Math.PI) / 180);
     gl.uniform3fv(cursor, position);
-    if (scene && mood && transient) {
+    if (scene) {
       gl.uniform4fv(mood, scene.mood);
       gl.uniform3fv(transient, scene.transient);
+    } else {
+      // The hero responds to proximity instead of voice. Keep the shadow centered.
+      const dx = (position[0] * 1672 - 1245) / 203;
+      const dy = (position[1] * 941 - 470) / 203;
+      const hover = position[2] * Math.exp(-0.32 * (dx * dx + dy * dy));
+      gl.uniform4f(mood, hover, 0, hover * 0.68, 0);
+      gl.uniform3f(transient, 1, 0, elapsed);
     }
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform1f(time, elapsed);
