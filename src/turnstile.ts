@@ -9,7 +9,6 @@ interface Turnstile {
       size: "normal" | "compact";
       appearance: "interaction-only";
       retry: "never";
-      "before-interactive-callback"(): void;
       callback(token: string): void;
       "error-callback"(): boolean;
       "timeout-callback"(): void;
@@ -44,32 +43,59 @@ function loadWidget() {
   }));
 }
 
-// Fetch only the script while typing. A fresh challenge still runs on submit.
-export function prepareVerification() {
-  void loadWidget().catch(() => {});
+// One in-memory challenge per draft. Never send the draft to Turnstile.
+export function chatVerification(host: HTMLElement) {
+  let draft: ReturnType<typeof start> | undefined;
+  function start() {
+    const controller = new AbortController();
+    // Discard idle challenges before Cloudflare's five-minute expiry.
+    const expiry = window.setTimeout(cancel, 240000);
+    const result = verify("chat", host, controller.signal).catch(() => null);
+    return { controller, expiry, result };
+  }
+  function cancel() {
+    if (!draft) return;
+    clearTimeout(draft.expiry);
+    draft.controller.abort();
+    draft = undefined;
+  }
+  function prepare() {
+    if (import.meta.env.PROD) draft ??= start();
+  }
+  async function headers(signal: AbortSignal): Promise<HeadersInit> {
+    signal.throwIfAborted();
+    if (import.meta.env.DEV) return { "Content-Type": "application/json" };
+    const current = draft ?? start();
+    draft = undefined;
+    clearTimeout(current.expiry);
+    // Interactive prompts do not restart this post-submit deadline.
+    const stop = () => current.controller.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    const timer = window.setTimeout(stop, 3000);
+    try {
+      const token = await current.result;
+      signal.throwIfAborted();
+      if (!token || current.controller.signal.aborted)
+        throw new Error("Verification incomplete");
+      return { "Content-Type": "application/json", "X-Turnstile-Token": token };
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+  return { prepare, cancel, headers };
 }
 
-export async function verifiedHeaders(
-  action: Action,
-  host: HTMLElement,
-  signal: AbortSignal,
-) {
-  const headers = { "Content-Type": "application/json" };
-  if (import.meta.env.DEV) return headers;
-  const limit = new AbortController();
-  const deadline = AbortSignal.any([signal, limit.signal]);
-  deadline.throwIfAborted();
+async function verify(action: Action, host: HTMLElement, signal: AbortSignal) {
   const container = document.createElement("div");
-  let interactive = false;
-  let timer = window.setTimeout(() => limit.abort(), 4500);
   let remove: (() => void) | undefined;
   try {
-    const token = await new Promise<string>((resolve, reject) => {
+    return await new Promise<string>((resolve, reject) => {
       const fail = () => reject(new Error("Verification incomplete"));
-      deadline.addEventListener("abort", fail, { once: true });
+      signal.addEventListener("abort", fail, { once: true });
       loadWidget()
         .then((api) => {
-          deadline.throwIfAborted();
+          signal.throwIfAborted();
           host.append(container);
           const widget = api.render(container, {
             sitekey: "0x4AAAAAAHCdTBjW2mOlpWXP",
@@ -78,12 +104,6 @@ export async function verifiedHeaders(
             size: host.clientWidth < 310 ? "compact" : "normal",
             appearance: "interaction-only",
             retry: "never",
-            "before-interactive-callback": () => {
-              if (deadline.aborted || interactive) return;
-              interactive = true;
-              clearTimeout(timer);
-              timer = window.setTimeout(() => limit.abort(), 15000);
-            },
             callback: resolve,
             "error-callback": () => {
               fail();
@@ -95,11 +115,7 @@ export async function verifiedHeaders(
         })
         .catch(fail);
     });
-    deadline.throwIfAborted();
-    return { ...headers, "X-Turnstile-Token": token };
   } finally {
-    clearTimeout(timer);
-    limit.abort();
     remove?.();
     container.remove();
   }

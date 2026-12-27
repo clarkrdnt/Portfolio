@@ -13,7 +13,13 @@ const server = await preview({
 });
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const page = await browser.newPage({
+    reducedMotion: "reduce",
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  let stallRouter = false;
   let posts = 0,
     verified = false;
   await page.route("https://challenges.cloudflare.com/turnstile/**", (route) =>
@@ -32,6 +38,7 @@ try {
   );
   await page.route("**/api/chat", (route) => {
     posts++;
+    if (stallRouter) return;
     verified = route.request().headers()["x-turnstile-token"] === "fixture";
     return route.fulfill({ json: { topics: ["tests"] } });
   });
@@ -61,16 +68,44 @@ try {
   expect(posts).toBe(0);
   await chat.getByRole("button", { name: "Clear chat" }).click();
   await ask();
-  await page.evaluate(() => window.challenge["before-interactive-callback"]());
-  await page.waitForTimeout(5100);
-  await expect(chat.locator(".verification")).toBeVisible();
+  await page.evaluate(() =>
+    window.challenge["before-interactive-callback"]?.(),
+  );
+  await expect(chat.locator(".reply")).toContainText("176", { timeout: 4200 });
+  await expect(chat.locator(".verification")).toBeEmpty();
+  expect(posts).toBe(0);
+  await page.evaluate(() => window.challenge.callback("late"));
+  await chat.getByRole("button", { name: "Clear chat" }).click();
+  await field.fill("How did Clark test AeroDrop?");
+  await expect(chat.locator(".verification")).toContainText(
+    "Simulated challenge",
+  );
+  await page.evaluate(() =>
+    window.challenge["before-interactive-callback"]?.(),
+  );
+  await page.waitForTimeout(3200);
+  expect(posts).toBe(0);
   await page.evaluate(() => window.challenge.callback("fixture"));
+  await field.press("Enter");
   await expect(chat.locator(".reply")).toContainText("176");
   expect(posts).toBe(1);
   expect(verified).toBe(true);
-  expect(await page.evaluate(() => window.removed)).toBe(4);
+  expect(await page.evaluate(() => window.removed)).toBe(5);
+  await chat.getByRole("button", { name: "Clear chat" }).click();
+  await field.fill("How did Clark test AeroDrop?");
+  await expect(chat.locator(".verification")).toBeVisible();
+  await field.fill("");
+  await expect(chat.locator(".verification")).toBeEmpty();
+  await page.evaluate(() => window.challenge.callback("discarded"));
+  expect(posts).toBe(1);
+  stallRouter = true;
+  await ask();
+  await page.waitForTimeout(1800);
+  await page.evaluate(() => window.challenge.callback("fresh"));
+  await expect(chat.locator(".reply")).toContainText("176", { timeout: 9000 });
+  expect(posts).toBe(2);
   console.log(
-    "Stall, late token, cancellation, interactive challenge and retry passed",
+    "Stall, late token, cancellation, interaction, draft reset, upstream timeout and retry passed",
   );
 } finally {
   await browser.close();

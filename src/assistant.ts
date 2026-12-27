@@ -26,7 +26,7 @@ import {
   type Target,
 } from "./answers";
 import { keywords } from "./topics";
-import { prepareVerification, verifiedHeaders } from "./turnstile";
+import { chatVerification } from "./turnstile";
 
 const box = document.createElement("dialog");
 box.className = "unknown";
@@ -289,9 +289,12 @@ const endpoint = import.meta.env.DEV
 function ready() {
   send.disabled = !!request || !field.value.trim();
 }
-field.oninput = ready;
-if (import.meta.env.PROD && endpoint)
-  field.addEventListener("input", prepareVerification, { once: true });
+const verification = chatVerification(get(".verification"));
+field.oninput = () => {
+  ready();
+  if (!field.value.trim()) verification.cancel();
+  else if (endpoint && !request) verification.prepare();
+};
 get<HTMLFormElement>("form").onsubmit = (e) => {
   e.preventDefault();
   void ask(field.value.trim());
@@ -333,22 +336,20 @@ async function ask(q: string, preset?: Topic) {
       fallback !== "resume" &&
       !restricted(q)
     ) {
+      // Verification and upstream routing share one overall deadline.
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(9500),
+      ]);
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: await verifiedHeaders(
-          "chat",
-          get(".verification"),
-          controller.signal,
-        ),
+        headers: await verification.headers(signal),
         body: JSON.stringify({
           ids,
           previous:
             previous && narrated.includes(previous) ? previous : undefined,
         }),
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(14000),
-        ]),
+        signal,
       });
       if (response.ok) {
         const selected: unknown = (await response.json()).topics;
@@ -370,6 +371,7 @@ async function ask(q: string, preset?: Topic) {
     /* A missing key, offline browser or exhausted quota uses local answers. */
   }
   if (controller.signal.aborted) return;
+  verification.cancel();
   previous = topics[0];
   const reply = document.createElement("div");
   reply.className = "reply";
@@ -416,6 +418,7 @@ async function ask(q: string, preset?: Topic) {
   });
 }
 function cancel() {
+  verification.cancel();
   stop();
   if (request) {
     request.abort();
