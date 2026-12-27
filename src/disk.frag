@@ -83,6 +83,8 @@ void main() {
     vec2 p = mat2(cos(roll),-sin(roll),sin(roll),cos(roll)) * frame;
     p *= 1. - .034 * cos(time*.26);
 
+    if (!compact) p *= 1. + .009*sin(transient.z*1.22) + .016*encounter.w;
+
     // Reflect the view below the orbital plane. The ray table expects
     // the first crossing in [0, pi], including on the return half of an orbit.
     float north = sin(inclination);
@@ -91,6 +93,7 @@ void main() {
     float r = max(.0001,length(p));
     float forward = cos(inclination);
     float tilt = max(abs(north), .001);
+    float skyY = p.y;
     p.y *= north < 0. ? -1. : 1.;
 
     // A ray travels in a plane through the camera and hole. This plane
@@ -142,7 +145,7 @@ void main() {
     float disk = (tail + (.74 + 1.5*outer)*glint) * (1. - smoothstep(.14,.36,tilt));
     glow = 1. - (1.-glow)*exp(-vec3(.5,.63,1.) * disk);
     glow *= mix(.88,1.,smoothstep(-3.1,-1.6,frame.x));
-    glow = illuminate(glow,p,r,angle,tilt,scatter);
+    glow = illuminate(glow,p,r,angle,tilt,scatter,skyY);
     float alpha = max(1.-smoothstep(1.12,1.84,r),min(1.,glow.b*1.6));
     color = vec4(glow+vec3(.002,.004,.015)*alpha,alpha);
 }

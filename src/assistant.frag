@@ -1,4 +1,5 @@
 // Shared sky lighting follows the projected center and tilt of both disks.
+uniform vec4 encounter; // hero star center, intensity and gesture energy
 uniform vec4 mood; // typing, thinking, speaking, syllable level
 uniform vec3 transient; // expanding wave progress, unavailable, orbit time
 
@@ -13,7 +14,7 @@ float sparks(vec2 sky, float clock) {
         (.75+.25*sin(clock*1.7 + 21.*seed.y));
 }
 
-vec3 illuminate(vec3 diskColor, vec2 p, float r, float angle, float tilt, float scatter) {
+vec3 illuminate(vec3 diskColor, vec2 p, float r, float angle, float tilt, float scatter, float skyY) {
     float typing=mood.x, thinking=mood.y, speaking=mood.z, voice=mood.w;
     float orbit=transient.z;
     float breath=.5+.5*sin(orbit*1.22);
@@ -55,6 +56,25 @@ vec3 illuminate(vec3 diskColor, vec2 p, float r, float angle, float tilt, float 
     float knot=exp(-filament*39.-min(tip*26.,(1.-tip)*120.)) + .15*exp(-filament*24.-tip*5.);
     light += (.56+tint)*knot*(1.+pull)*smoothstep(1.25,1.87,radius)
           *(1.-smoothstep(3.1,4.5,radius))*outside;
+    if (!compact) {
+        // Concentrate a slow asymmetric surge in the existing rotating arc.
+        float flare = smoothstep(.76,1.,sin(orbit*.68));
+        float charge = encounter.w;
+        float crest = arc * arc * (.5+.5*cos(angle-time));
+        light += outside*(tint+.25)*(rim+mist)*crest*(flare*.95+charge*1.7);
+        if (encounter.z>0.) {
+            vec2 d=vec2(p.x,skyY)-encounter.xy;
+            // Only shade a small region around the falling star.
+            if (dot(d,d)<.25) {
+                float inward=clamp(2.04-length(encounter.xy),0.,1.);
+                float along=dot(d,vec2(encounter.y,-encounter.x));
+                float across=r-length(encounter.xy);
+                float trail=exp(-abs(across)*94.-abs(along)*(along>0.?12.-8.*inward:100.));
+                float core=exp(-dot(d,d)*1600.);
+                light+=vec3(.57,.82,1.)*outside*encounter.z*(core*5.+trail*1.9);
+            }
+        }
+    }
     // Preserve the black shadow and keep the disk's hot white filaments.
     vec3 result=1.-(1.-min(base*gain,vec3(1.)))*exp(-light);
     return result*(1.-.28*transient.y);

@@ -1,3 +1,4 @@
+import { heroLight } from "./hero-light";
 import { setup } from "./disk";
 import { lightGraphics, compactView } from "./quality";
 import data from "./kore-levels.txt?raw";
@@ -36,6 +37,44 @@ export function assistantScene(
   let draw: Awaited<ReturnType<typeof setup>> = null;
   const paused = () => document.documentElement.classList.contains("paused");
 
+  let pulse: Animation | undefined;
+  function signal() {
+    const hero = document.querySelector<HTMLCanvasElement>(".accretion.ready");
+    if (!hero || paused() || document.hidden) return 0;
+    const from = hero.getBoundingClientRect(),
+      to = canvas.getBoundingClientRect();
+    let x = from.left + from.width * (1245 / 1672);
+    const y = from.top + from.height / 2;
+    if (y < 0 || y > innerHeight || !to.width) return 0;
+    // On wide displays the panel may cover the center. Start on the exposed rim.
+    const panel = box.getBoundingClientRect();
+    if (y > panel.top && y < panel.bottom && x > panel.left && x < panel.right)
+      x = panel.left - from.width * 0.035;
+    if (x < 0 || x > innerWidth || x < from.left) return 0;
+    const endX = to.left + to.width * 0.5,
+      endY = to.top + to.height * 0.5;
+    const spark = document.createElement("i");
+    spark.setAttribute("aria-hidden", "true");
+    spark.style.cssText =
+      "position:fixed;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#eafaff;box-shadow:0 0 8px 3px #6edfff,0 0 22px 6px #426bff;pointer-events:none;z-index:6";
+    document.body.append(spark);
+    const at = (x: number, y: number, scale: number) =>
+      "translate(" + x + "px," + y + "px) scale(" + scale + ")";
+    pulse = spark.animate(
+      [
+        { transform: at(x, y, 0.4), opacity: 0 },
+        {
+          transform: at(x + (endX - x) * 0.35, y + (endY - y) * 0.35 - 32, 1),
+          opacity: 1,
+          offset: 0.36,
+        },
+        { transform: at(endX, endY, 0.25), opacity: 0 },
+      ],
+      { duration: 560, easing: "cubic-bezier(.32,0,.3,1)" },
+    );
+    pulse.onfinish = pulse.oncancel = () => spark.remove();
+    return 360;
+  }
   function tick(now: number) {
     frame = 0;
     if (!box.open || document.hidden || !canvas.clientWidth) return;
@@ -50,6 +89,7 @@ export function assistantScene(
     const talking = !audio.paused && !audio.ended && audio.readyState >= 3;
     const volume = talking && levelAt ? levelAt(audio.currentTime) : 0;
     if (frozen) {
+      pulse?.cancel();
       mood.fill(0);
       transient[0] = 1;
       transient[1] = 0;
@@ -63,7 +103,9 @@ export function assistantScene(
         (volume - mood[3]) *
         (1 - Math.exp(-seconds * (volume > mood[3] ? 27 : 11)));
       transient[0] =
-        (opening ? -1 : 1) * Math.max(0, Math.min(1, (now - waveStart) / 900));
+        now < waveStart
+          ? 1
+          : (opening ? -1 : 1) * Math.min(1, (now - waveStart) / 900);
       transient[1] += (Number(unavailable) - transient[1]) * ease;
       transient[2] += seconds;
       elapsed +=
@@ -157,10 +199,17 @@ export function assistantScene(
   return {
     open() {
       opening = true;
-      waveStart = performance.now();
+      heroLight.connect(mood);
+      waveStart = performance.now() + signal();
       sync();
     },
+    minimized(mini: boolean) {
+      pulse?.cancel();
+      heroLight.connect(mini ? undefined : mood);
+    },
     close() {
+      pulse?.cancel();
+      heroLight.connect();
       release();
       mood.fill(0);
       sync();

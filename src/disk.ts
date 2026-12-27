@@ -1,3 +1,4 @@
+import { heroLight } from "./hero-light";
 import lighting from "./assistant.frag?raw";
 import { createProgram } from "./program";
 import { lightGraphics, compactView } from "./quality";
@@ -67,22 +68,16 @@ export async function setup(
   gl.uniform1i(gl.getUniformLocation(program, "rays"), 1);
   const mood = gl.getUniformLocation(program, "mood");
   const transient = gl.getUniformLocation(program, "transient");
+  const encounter = gl.getUniformLocation(program, "encounter");
+  const state = scene ?? heroLight;
   const cursor = gl.getUniformLocation(program, "cursor");
   const inclination = gl.getUniformLocation(program, "inclination");
   return (elapsed: number, position: Float32Array, degrees: number) => {
     gl.uniform1f(inclination, ((degrees % 360) * Math.PI) / 180);
     gl.uniform3fv(cursor, position);
-    if (scene) {
-      gl.uniform4fv(mood, scene.mood);
-      gl.uniform3fv(transient, scene.transient);
-    } else {
-      // The hero responds to proximity instead of voice. Keep the shadow centered.
-      const dx = (position[0] * 1672 - 1245) / 203;
-      const dy = (position[1] * 941 - 470) / 203;
-      const hover = position[2] * Math.exp(-0.32 * (dx * dx + dy * dy));
-      gl.uniform4f(mood, hover, 0, hover * 0.68, 0);
-      gl.uniform3f(transient, 1, 0, elapsed);
-    }
+    gl.uniform4fv(mood, state.mood);
+    gl.uniform3fv(transient, state.transient);
+    if (!scene) gl.uniform4fv(encounter, heroLight.encounter);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -113,15 +108,45 @@ export function startDisk(canvas: HTMLCanvasElement) {
     if (!frame) draw?.(elapsed, position, angle.valueAsNumber);
   }
   angle.oninput = changeAngle;
-  controls.querySelector("button")!.onclick = () => {
+  const reset = controls.querySelector("button")!;
+  function resetAngle() {
+    if (angle.value === angle.defaultValue) return;
     angle.value = angle.defaultValue;
     changeAngle();
+  }
+  reset.onclick = resetAngle;
+  // Chrome can suppress the click immediately after a fast touch orbit.
+  reset.onpointerup = (event) => {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    if (reset.contains(hit)) resetAngle();
   };
   let dragStart = 0,
     initialAngle = 0;
+  let lastTurn = 0;
+  function point(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    target[0] = (e.clientX - rect.left) / rect.width;
+    target[1] = (rect.bottom - e.clientY) / rect.height;
+    target[2] = 1;
+  }
+  function finish(e: PointerEvent) {
+    if (!e.isPrimary) return;
+    heroLight.release(e.type === "pointerup" && !!frame);
+    if (e.pointerType !== "mouse") target[2] = 0;
+  }
+  handle.onpointerup =
+    handle.onpointercancel =
+    handle.onlostpointercapture =
+      finish;
   handle.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     handle.setPointerCapture(e.pointerId);
+    if (frame) {
+      point(e);
+      heroLight.press();
+    }
+    lastTurn = e.timeStamp;
     dragStart = e.clientX;
     initialAngle = angle.valueAsNumber;
   };
@@ -129,6 +154,20 @@ export function startDisk(canvas: HTMLCanvasElement) {
     if (!e.isPrimary || !handle.hasPointerCapture(e.pointerId)) return;
     const fraction = (e.clientX - dragStart) / handle.clientWidth;
     const turn = Math.round(initialAngle + fraction * 360);
+    if (
+      Math.abs(e.clientX - dragStart) < 4 &&
+      angle.valueAsNumber === initialAngle
+    )
+      return;
+    if (frame) {
+      const delta = Math.abs((turn - angle.valueAsNumber) % 360);
+      heroLight.turn(
+        (Math.min(delta, 360 - delta) * 1000) /
+          Math.max(12, e.timeStamp - lastTurn),
+      );
+      lastTurn = e.timeStamp;
+      if (e.pointerType !== "mouse") point(e);
+    }
     rotateTo(turn);
   };
   function rotateTo(turn: number) {
@@ -162,6 +201,7 @@ export function startDisk(canvas: HTMLCanvasElement) {
       const steps = Math.trunc(remainder);
       if (!steps) return;
       remainder -= steps;
+      if (frame) heroLight.turn(Math.abs(steps) * 12);
       rotateTo(angle.valueAsNumber + steps);
     },
     { passive: false },
@@ -173,10 +213,7 @@ export function startDisk(canvas: HTMLCanvasElement) {
       document.documentElement.classList.contains("paused")
     )
       return;
-    const rect = canvas.getBoundingClientRect();
-    target[0] = (event.clientX - rect.left) / rect.width;
-    target[1] = (rect.bottom - event.clientY) / rect.height;
-    target[2] = 1;
+    point(event);
   });
   hero.addEventListener("pointerleave", () => {
     target[2] = 0;
@@ -185,7 +222,7 @@ export function startDisk(canvas: HTMLCanvasElement) {
     frame = requestAnimationFrame(animate);
     if (now - last < 1000 / (lightGraphics ? 32 : 62)) return;
     const dt = Math.min(now - last, 65) / 1000;
-    elapsed += dt;
+    elapsed += heroLight.advance(dt, position);
     for (let i = 0; i < 3; i++)
       position[i] += (target[i] - position[i]) * (1 - Math.exp(-9 * dt));
     last = now;
@@ -208,6 +245,10 @@ export function startDisk(canvas: HTMLCanvasElement) {
       !document.documentElement.classList.contains("paused")
     )
       frame = requestAnimationFrame(animate);
+    else {
+      heroLight.rest();
+      target[2] = position[2] = 0;
+    }
   }
   new ResizeObserver(() => {
     const width = Math.min(

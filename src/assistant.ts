@@ -451,7 +451,9 @@ box.onclose = () => {
 };
 export function openAssistant(syncDisk: () => void) {
   minimize.onclick = () => {
-    setMini(!box.hasAttribute("data-mini"));
+    const mini = !box.hasAttribute("data-mini");
+    setMini(mini);
+    scene.minimized(mini);
     syncDisk();
   };
   field.autofocus = matchMedia("(pointer:fine)").matches;
