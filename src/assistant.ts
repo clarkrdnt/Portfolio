@@ -26,7 +26,7 @@ import {
   type Target,
 } from "./answers";
 import { keywords } from "./topics";
-import { verifiedHeaders } from "./turnstile";
+import { prepareVerification, verifiedHeaders } from "./turnstile";
 
 const box = document.createElement("dialog");
 box.className = "unknown";
@@ -290,6 +290,8 @@ function ready() {
   send.disabled = !!request || !field.value.trim();
 }
 field.oninput = ready;
+if (import.meta.env.PROD && endpoint)
+  field.addEventListener("input", prepareVerification, { once: true });
 get<HTMLFormElement>("form").onsubmit = (e) => {
   e.preventDefault();
   void ask(field.value.trim());
