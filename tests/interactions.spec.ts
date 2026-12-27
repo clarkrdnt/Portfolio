@@ -35,7 +35,7 @@ test("landscape gives the introduction room beside the disk", async ({
     timeout: 1500,
   });
   await expect(
-    page.getByText("Open for OJT · Cebu, Philippines"),
+    page.getByText("Open for OJT · Software development & QA"),
   ).toBeInViewport();
 });
 test("gallery zoom works and returns focus", async ({ page }) => {

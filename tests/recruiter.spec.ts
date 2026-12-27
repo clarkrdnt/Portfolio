@@ -42,6 +42,13 @@ test("recruiters can inspect the team test case and download the separate portfo
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#aero");
+  const proof = page
+    .getByRole("article", { name: "AeroDrop" })
+    .getByRole("link", { name: /CASE-025/ });
+  await expect(proof).toHaveAttribute(
+    "href",
+    /change_password_case_025_test\.dart$/,
+  );
   await page
     .getByRole("article", { name: "AeroDrop" })
     .getByRole("button", { name: "Read case study" })

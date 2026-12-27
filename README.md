@@ -1,6 +1,6 @@
 # Lurinylle Clark B. Ardiente · Software development & QA
 
-[Portfolio](https://clarkrdnt.github.io/Portfolio/#home) · [Résumé](public/Clark-Ardiente-Resume.pdf) · [QA report](public/Clark-Ardiente-QA.pdf)
+[Portfolio](https://clarkrdnt.github.io/Portfolio/) · [Résumé](public/Clark-Ardiente-Resume.pdf) · [QA report](public/Clark-Ardiente-QA.pdf)
 
 ![I build software, prototype hardware, and test both.](public/share.jpg)
 
@@ -30,6 +30,8 @@ Open [the development site](http://127.0.0.1:5174/). Vite updates it as files ch
 ## ??? portfolio assistant
 
 Open the small black hole in the bottom right on desktop or in the phone header. Visitors can scroll, navigate and open case studies while chatting. Minimize keeps the draft and voice playback active. Starting a video from chat minimizes the panel and stops narration. Drag the desktop header or focus its title and use the arrow keys. On phones, tap the handle to switch between compact and expanded chat, swipe down from compact to minimize, then tap the orb to restore. The panel loads on demand and shares the main disk shader. Motion off freezes it. The conversation lives in the current tab until cleared or reloaded.
+
+Project shortcuts pair each title with its specialty. The first AeroDrop image is a still from the project explainer. Galleries support left and right arrows, Home and End. Returning from a video restores the last photo. The featured test links to the team’s CASE-025 on GitHub.
 
 The hero and assistant share the same rim glow, orbiting dust and starlight in `src/assistant.frag`. Moving the pointer near the hero gathers dust and shifts its rim toward cyan. Tap to send a ripple, hold to charge the rim, or drag to accelerate the disk while changing its angle. An occasional star spirals into the shadow. Opening chat links the visible hero to the assistant's waiting glow and Kore playback on capable desktops. Minimizing or closing chat releases that link.
 

@@ -27,16 +27,32 @@ test("each project shows its source, live site and detailed case study", async (
   page,
 }) => {
   await page.goto("/#projects");
-  for (const [name, repo, site] of [
-    ["AeroDrop", "Rzenz/AeroDrop", "https://aerodropuclm.vercel.app/"],
-    ["SafeDegrees", "Rzenz/SafeDegrees", "https://safedegrees.onrender.com/"],
-    ["SynithAI", "VanquishVoid/SynithAI", "https://synithai.onrender.com/"],
+  for (const [name, repo, site, label] of [
+    [
+      "AeroDrop",
+      "Rzenz/AeroDrop",
+      "https://aerodropuclm.vercel.app/",
+      "Marketplace",
+    ],
+    [
+      "SafeDegrees",
+      "Rzenz/SafeDegrees",
+      "https://safedegrees.onrender.com/",
+      "Dashboard",
+    ],
+    [
+      "SynithAI",
+      "VanquishVoid/SynithAI",
+      "https://synithai.onrender.com/",
+      "Web player",
+    ],
   ]) {
     const project = page.getByRole("article", { name });
     const trigger = project.getByRole("button", { name: "Read case study" });
-    await expect(
-      project.getByRole("link", { name: "Live website" }),
-    ).toHaveAttribute("href", site);
+    await expect(project.getByRole("link", { name: label })).toHaveAttribute(
+      "href",
+      site,
+    );
     await expect(project.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/" + repo,
@@ -56,10 +72,23 @@ test("galleries support keyboard arrows, direct selection, wraparound and logo",
   await page.goto("/#projects");
   const aero = page.getByRole("group", { name: "AeroDrop gallery" });
   await expect(
+    aero.getByText("Choosing a drop zone · Explainer still"),
+  ).toBeVisible();
+  await aero.getByRole("button", { name: "Next image" }).click();
+  await expect(
     aero.getByText("Our team presenting the capstone at UCLM"),
   ).toBeVisible();
   await aero.getByRole("button", { name: "Next image" }).click();
   await expect(aero.getByRole("img", { name: /parcel logo/ })).toBeVisible();
+  await page.keyboard.press("End");
+  await expect(aero.getByText("4 / 4")).toBeVisible();
+  await aero.getByRole("button", { name: "Back to photos" }).click();
+  await expect(aero.getByText("3 / 4")).toBeVisible();
+  await page.keyboard.press("Home");
+  await expect(aero.getByText("1 / 4")).toBeVisible();
+  await expect(
+    aero.getByRole("button", { name: /Choosing a drop zone/ }),
+  ).toBeFocused();
   const safe = page.getByRole("group", { name: "SafeDegrees gallery" });
   await safe.getByRole("button", { name: /our team with/i }).click();
   await expect(safe.getByText("3 / 8")).toBeVisible();
@@ -169,7 +198,25 @@ test("galleries and studies still work without Canvas support", async ({
   await page.goto("/#projects");
   const project = page.getByRole("article", { name: "AeroDrop" });
   await project.getByRole("button", { name: "Next image" }).click();
-  await expect(project.getByText("2 / 3")).toBeVisible({ timeout: 1400 });
+  await expect(project.getByText("2 / 4")).toBeVisible({ timeout: 1400 });
   await project.getByRole("button", { name: "Read case study" }).click();
   await expect(page.getByRole("dialog", { name: "AeroDrop" })).toBeVisible();
+});
+
+test("mobile transcript stays in place and keeps native navigation keys", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#aero");
+  const gallery = page.getByRole("group", { name: "AeroDrop gallery" });
+  const toggle = gallery.locator("summary");
+  await toggle.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await toggle.focus();
+  const top = (await toggle.boundingBox())!.y;
+  await page.keyboard.press("Enter");
+  await expect(gallery.locator(".transcript p")).toBeVisible();
+  expect((await toggle.boundingBox())!.y).toBeCloseTo(top, 0);
+  await page.keyboard.press("End");
+  await expect(toggle).toBeFocused();
+  await expect(gallery.getByText("1 / 4")).toBeVisible();
 });

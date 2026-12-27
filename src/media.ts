@@ -7,6 +7,7 @@ export function setupMedia(gallery: HTMLElement) {
   const watch = gallery.querySelector<HTMLButtonElement>(".watch")!;
   const last = slides.length - 1;
   let index = 0;
+  let lastPhoto = 0;
 
   function select(i: number, direction = Math.sign(i - index)) {
     const next = (i + slides.length) % slides.length;
@@ -20,6 +21,7 @@ export function setupMedia(gallery: HTMLElement) {
     slides[index].hidden = true;
     thumbs[index].setAttribute("aria-pressed", "false");
     index = next;
+    if (next !== last) lastPhoto = next;
     slides[index].hidden = false;
     if (index !== last) animateSlide(slides[index], direction);
     const strip = thumbs[index].parentElement!;
@@ -69,16 +71,19 @@ export function setupMedia(gallery: HTMLElement) {
       e.metaKey ||
       e.shiftKey ||
       e.target === video ||
-      !["ArrowLeft", "ArrowRight"].includes(e.key)
+      (e.target instanceof Element && e.target.closest(".transcript")) ||
+      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
     )
       return;
     e.preventDefault();
-    select(index + (e.key === "ArrowLeft" ? -1 : 1));
+    if (e.key === "Home") select(0);
+    else if (e.key === "End") select(last);
+    else select(index + (e.key === "ArrowLeft" ? -1 : 1));
     thumbs[index].focus();
   });
   watch.onclick = () => {
     if (index === last) {
-      select(0);
+      select(lastPhoto);
       return;
     }
     select(last);

@@ -300,21 +300,14 @@ h1 em {
   max-width: min(50%, 33em);
   text-wrap: pretty;
 }
+@media (max-height: 690px), (max-width: 375px) {
+  .intro p span {
+    display: none;
+  }
+}
 .intro strong {
   color: white;
   font-weight: 700;
-}
-.intro abbr {
-  display: none;
-  text-decoration: none;
-}
-@media (max-height: 690px), (max-width: 375px) {
-  .intro .school-name {
-    display: none;
-  }
-  .intro abbr {
-    display: inline;
-  }
 }
 .availability {
   display: flex;
@@ -451,7 +444,7 @@ h1 em {
     --section-size: clamp(26px, 8.2vw, 34px);
     --project-size: clamp(24px, 7.2vw, 30px);
     --button-size: 14px;
-    --label-size: 13px;
+
     --section-gap: clamp(64px, 16vw, 80px);
     --bar: 72px;
   }
@@ -497,7 +490,7 @@ h1 em {
   #home {
     justify-content: end;
     min-height: 100svh;
-    --sky-height: clamp(220px, min(46svh, 100svh - 350px), 520px);
+    --sky-height: clamp(220px, min(42svh, 100svh - 350px), 520px);
   }
   .space {
     bottom: auto;
@@ -621,11 +614,23 @@ dialog p {
   gap: 10%;
   align-items: center;
 }
-.bio img {
+.bio-header {
+  display: flex;
+  gap: clamp(14px, 2vw, 26px);
+  align-items: center;
+}
+.bio .bio-header p {
+  color: var(--blue);
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: var(--label-size);
+}
+.bio-header img {
+  width: clamp(82px, 10vw, 132px);
+  height: auto;
   border-radius: 50%;
   border: 3px solid #a1bcff;
   display: block;
-  margin-bottom: 24px;
 }
 .bio p,
 dialog p {
@@ -870,12 +875,25 @@ dialog[open] {
   color: #c2d6ff;
 }
 .project-index a {
-  display: inline-flex;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
   align-items: center;
+  gap: 3px 8px;
+  color: #eaf1ff;
   min-height: 44px;
 }
+.project-index small {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: var(--blue);
+  font:
+    500 var(--label-size)/1.4 Manrope,
+    sans-serif;
+}
 .project-index a::after {
+  color: var(--blue);
+  grid-area: 1 / 2;
   content: "";
   width: 6px;
   height: 6px;
@@ -930,6 +948,9 @@ article {
   aspect-ratio: 1.62;
   overflow: hidden;
   isolation: isolate;
+}
+#aero .viewer {
+  aspect-ratio: 16/9;
 }
 .slide,
 .slide > a,
@@ -1020,6 +1041,7 @@ article {
   object-fit: cover;
 }
 .thumbs button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px #bcd4ff;
   opacity: 1;
   border-color: #8cb5ff;
 }
@@ -1110,6 +1132,35 @@ article {
   }
 }
 
+.project-copy p,
+.highlights li,
+.reader-body p,
+.bio p,
+.timeline p {
+  text-wrap: pretty;
+}
+.case-proof {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--blue);
+}
+.case-proof svg {
+  width: 16px;
+}
+.case-proof:hover,
+.case-proof:focus-visible,
+.skills-list a:focus-visible {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-copy .case-proof + .project-tech {
+  margin-top: 4px;
+}
 .project-copy p,
 .highlights {
   margin: 14px 0 0;
@@ -1249,6 +1300,12 @@ dialog .lead {
   margin-inline: 8px;
   color: var(--blue);
 }
+.skills-list a[download] {
+  color: #d7e8ff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #84a9f4;
+}
 .skills-list a {
   justify-self: end;
 }
@@ -1322,8 +1379,8 @@ dialog h3 {
 }
 @media (max-width: 760px) {
   .projects {
-    margin-top: 28px;
-    gap: 65px;
+    margin-top: 24px;
+    gap: 48px;
   }
   .prev {
     left: 5px;
@@ -1335,11 +1392,40 @@ dialog h3 {
     width: 47px;
   }
   .caption {
-    font-size: 13px;
+    font-size: var(--label-size);
     margin: 12px 0;
   }
-  .watch {
-    margin-top: 7px;
+  .project-copy p,
+  .highlights {
+    margin-top: 10px;
+  }
+  .project-copy .project-tech {
+    margin-top: 14px;
+  }
+  .media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Share a row so the transcript expands below both controls. */
+  .media .watch,
+  .media .transcript {
+    grid-area: 4 / 1;
+    margin-top: 6px;
+  }
+  .media .watch {
+    place-self: start;
+    z-index: 1;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .media .transcript summary {
+    margin-left: auto;
+    padding-block: 12px;
+  }
+  @media (max-width: 355px) {
+    .watch small {
+      display: none;
+    }
   }
   .links {
     gap: 8px 17px;
@@ -1574,7 +1660,7 @@ html.paused *::after {
 }
 @media (max-width: 760px) and (orientation: landscape) {
   .intro .availability {
-    width: 55%;
+    width: 63%;
     font-size: 13px;
     margin-bottom: 8px;
   }
@@ -1717,10 +1803,26 @@ html {
     text-align: right;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 760px) {
   .project-index nav {
-    gap: 12px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .project-index a {
+    min-height: 52px;
+  }
+  .project-index small {
     font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .project-index a {
+    font-size: 13px;
+    column-gap: 4px;
+  }
+  .project-index small {
+    font-size: 12px;
   }
 }
 @media (min-width: 941px) and (max-width: 1160px) {
@@ -2252,6 +2354,11 @@ html:not(.paused) .primary:hover {
   border-radius: 5px;
   min-height: 52px;
 }
+.case-nav button:active,
+.case-nav button:focus-visible {
+  background: #1b2848;
+  color: white;
+}
 .case-nav button + button {
   text-align: right;
 }
@@ -2260,6 +2367,7 @@ html:not(.paused) .primary:hover {
   color: var(--blue);
   font-weight: 500;
 }
+.case-nav button:focus-visible,
 .case-nav button:hover,
 .transcript summary:hover {
   color: white;
@@ -2272,6 +2380,7 @@ html:not(.paused) .primary:hover {
   margin-top: 6px;
 }
 .transcript summary {
+  min-height: 44px;
   cursor: pointer;
   width: fit-content;
   padding-block: 9px;
@@ -2380,6 +2489,12 @@ html:not(.paused) .button:active {
 }
 #contact h2 span {
   color: var(--blue);
+}
+.invitation span {
+  display: block;
+  margin-top: 12px;
+  color: #d6e5ff;
+  font-weight: 600;
 }
 .invitation {
   max-width: 50ch;
@@ -2645,8 +2760,13 @@ html:not(.paused) .button:active {
 .bio h3 {
   margin-top: 32px;
 }
+.bio h3:last-of-type + p {
+  color: #d4e3ff;
+}
 .bio h3 + p {
-  margin-top: 12px;
+  max-width: 60ch;
+  line-height: 1.7;
+  margin-top: 10px;
 }
 /* Project evidence and supporting skills */
 .demo-note {
