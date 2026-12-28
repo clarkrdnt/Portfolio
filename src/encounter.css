@@ -26,17 +26,21 @@ dialog.encounter {
 }
 .encounter .sky {
   inset: 0;
+  height: 100%;
+  translate: none;
   mask-image: none;
   transform: none !important;
 }
 .encounter .accretion {
+  /* Keep the shader offset separate from the animated opening transform. */
+  --retreat: 0 !important;
+  --disk-x: calc(1245 / 1672 * 100%);
   left: 50%;
-  top: 32%;
+  top: 50%;
   width: min(198vw, 143dvh);
-  transform: none;
-  translate: -74% -50%;
+  translate: calc(-1 * var(--disk-x)) calc(-50% - 16.5dvh);
   mask-image: radial-gradient(
-    ellipse 26% 50% at 74% 50%,
+    ellipse 26% 50% at var(--disk-x) 50%,
     black 57%,
     transparent 99%
   );
@@ -240,8 +244,7 @@ dialog.encounter {
 }
 @media (max-height: 580px) and (orientation: landscape) {
   .encounter .accretion {
-    left: 26%;
-    top: 50%;
+    translate: calc(-1 * var(--disk-x) - 25vw) -50%;
   }
   .encounter .orbit {
     right: 50%;
@@ -275,6 +278,25 @@ dialog.encounter {
     width: auto;
     bottom: 5%;
     max-height: calc(100dvh - 84px);
+  }
+}
+
+/* Center the passcode scene. Make room for the topics only after unlock. */
+.encounter:has(.exchange input[type="password"]) .accretion {
+  translate: calc(-1 * var(--disk-x)) -50%;
+}
+.encounter:has(.exchange input[type="password"]) .orbit {
+  inset: 0;
+}
+@media (max-height: 760px) {
+  .encounter:has(.exchange input[type="password"]) .accretion {
+    width: min(198vw, 106dvh);
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .encounter .exchange:has(input[type="password"]) {
+    inset: auto 0 2%;
+    width: min(610px, 96%);
   }
 }
 
@@ -402,7 +424,7 @@ dialog.encounter {
     max-height: 60dvh;
   }
   .encounter:has(.morse.signal) .accretion {
-    translate: -74% -61%;
+    translate: calc(-1 * var(--disk-x)) calc(-61% - 16.5dvh);
   }
 }
 .exchange:has(.morse.signal) p {

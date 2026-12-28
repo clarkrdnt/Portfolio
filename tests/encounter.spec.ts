@@ -1,4 +1,32 @@
 import { test, expect } from "@playwright/test";
+test("five taps center the rendered disk on screen, including after rotation", async ({
+  page,
+}) => {
+  await page.route("**/api/music", (route) => route.fulfill({ status: 503 }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#home");
+  const surface = page.locator(".orbit-surface");
+  for (let i = 0; i < 5; i++) await surface.click();
+  const disk = page.locator("dialog.encounter .accretion");
+  await expect(disk).toBeVisible();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [844, 390],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const canvas = (await disk.boundingBox())!;
+    // The visible center comes from disk.frag, not the canvas midpoint.
+    const x = canvas.x + (canvas.width * 1245) / 1672;
+    const y = canvas.y + (canvas.height * 471) / 941;
+    expect.soft(Math.abs(x - width / 2), "x at " + width).toBeLessThan(1);
+    expect.soft(Math.abs(y - height / 2), "y at " + width).toBeLessThan(1);
+  }
+});
+
 for (const mobile of [false, true]) {
   test(
     "five taps, one-on-one, then relock " + (mobile ? "phone" : "desktop"),
