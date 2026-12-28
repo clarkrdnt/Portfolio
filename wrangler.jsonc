@@ -1,6 +1,11 @@
 {
   "name": "clark-portfolio-chat",
   "main": "api/chat.ts",
+  "assets": {
+    "directory": "../.portfolio-orbit",
+    "binding": "ORBIT_AUDIO",
+    "run_worker_first": true,
+  },
   "workers_dev": true,
   "preview_urls": false,
   "compatibility_date": "2026-01-01",

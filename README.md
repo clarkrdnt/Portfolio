@@ -111,6 +111,8 @@ The Motion control near the bottom of the introduction pauses and resumes the ba
 
 ## Sources and credits
 
+- [Heart Nebula, IC 1805](https://commons.wikimedia.org/wiki/File:IC1805_12Ha_88OIII_PSP.jpg) by Patricebaumelle via Wikimedia Commons (CC0 1.0). The letter loads a local 960px copy when opened.
+
 - SafeDegrees uses the supplied demo photos and [repository screenshots](https://github.com/Rzenz/SafeDegrees/tree/main/docs/screenshots). Its second slide is an AI-styled illustration based on the prototype photo. The gallery opens on the real device. Both SafeDegrees and AeroDrop have 720px WebP previews and full-size photos for zooming.
 - [SynithAI](https://github.com/VanquishVoid/SynithAI) uses desktop and mobile dashboard screenshots from the local project review.
 - [AeroDrop](https://github.com/Rzenz/AeroDrop) uses the [original app icon](https://github.com/Rzenz/AeroDrop/blob/main/tool/icon/app_icon.png) with the portfolio’s space background and the team presentation photo and explainer from [teammate Erickson Tiu](https://janedoewantsyou.vercel.app/). Project descriptions, technologies and contributions reflect the supplied résumé.
@@ -121,3 +123,19 @@ The Motion control near the bottom of the introduction pauses and resumes the ba
 ### Scroll and pointer motion
 
 The page uses native scrolling. GSAP ScrollTrigger in `src/journey.ts` maps scroll position to the black hole, star layers and contact galaxy, while IntersectionObserver triggers one-time content entrances. Desktop pointers tilt photos and attract primary buttons. When supported, the View Transitions API expands a visible gallery into its case study. Motion off and reduced motion disable these effects. The header line always indicates reading progress.
+
+## One-on-one scene
+
+Tap the main black hole five times, or focus it and press Enter five times. Steps must be less than 1.8 seconds apart. Drag to rotate. Repeat the five taps or key presses to return and clear the answers. Escape and the close button work too.
+
+Use the ignored local environment file for development and Worker secrets for production. Set ORBIT_CODE and ORBIT_FACTS separately on each server. The latter is a JSON object with short answers under likes, family, languages, pets, admiration, hobbies, music, watchlist, nicknames or birthday. For an optional second reveal under admiration, supply both hint (up to 360 characters) and morse (one letter in dots and dashes). Anyone with the shared code can inspect both values on unlock. Omit unconfirmed topics. Never put either setting in Vite client variables or Git. A shared code is a novelty gate. Anyone with the code can read all configured answers. Only use information approved for that audience.
+
+The Pages build uses the existing chat endpoint origin. Deploy the Worker with both secrets before publishing the client. POST /api/orbit uses the origin check, body limit and rate limits without calling Gemini. No questions are sent after unlocking. Clear the secret to disable new unlocks, or rotate it if shared unintentionally. Run node --test tests/orbit.mjs and npm test -- encounter.spec.ts before release.
+
+The fifth tap requests /api/music and starts the loop. This origin-checked, rate-limited GET serves audio without a passcode. The passcode unlocks personal replies and the music toggle and volume slider without restarting playback. Closing the scene stops the audio. The local server and Worker expect a dedicated sibling directory `../.portfolio-orbit/` containing only `ambient.m4a`. Create the sibling directory before running Wrangler even if music is unavailable. Use a stereo AAC export at background volume. Keep this directory outside both Git and the Pages build. Check the file list with `npx wrangler deploy --dry-run` before release. Keep `run_worker_first` enabled so a direct asset request cannot bypass the Worker. Only publish audio you have permission to share. Verify denied requests and successful playback after release. To roll back, restore the prior Worker and Pages releases.
+
+The current audio edit trims 16 seconds from the start and fades in over 0.55 seconds. When replacing the soundtrack, run `node scripts/orbit-levels.mjs` with FFmpeg available to regenerate the light intensity samples from the local audio. The hero reads these values from the playback clock.
+
+Choosing Hint crossfades the sky track into the local instrumental `public/sunbreak.mp3` over 1.15 seconds. The disk turns gold during the hint. Another topic restores the blue disk and sky track. The local star-unlock.mp3 cue plays only after a valid second passcode and follows the music toggle and volume. Sunbreak plays continuously through the envelope, the letter and the return to the galaxies. The cursor briefly holds and fades at each sentence ending. Show full letter skips the writing effect. When the sign-off first comes into view, a shooting star leads into a handwritten Clark signature. The letter fades toward the selected galaxy on return. Pausing the sky or enabling reduced motion skips both effects. Read on advances through the message, then changes to Back to top. The Galaxies button and Escape both return to the selected galaxy. The Hint button returns to the clue. Reduced motion shows the entire message immediately. Both tracks share the music toggle and volume slider. The letter remains readable if audio fails. The MP3 is public and contains no letter content.
+
+Keep ORBIT_LETTER in the local environment and Worker secrets only. Its JSON object contains an uppercase initial and a letter string. Anyone who solves both shared codes can read it. Never commit the text.

@@ -1,3 +1,4 @@
+import { orbitPulse } from "./orbit-music";
 import { heroLight } from "./hero-light";
 import lighting from "./assistant.frag?raw";
 import { createProgram } from "./program";
@@ -19,6 +20,7 @@ export async function setup(
   const source = fragment.replace("// DISK_LIGHTING", lighting);
   const program = await createProgram(gl, vertex, source);
   if (!program) return null;
+  const bass = gl.getUniformLocation(program, "bass");
   const time = gl.getUniformLocation(program, "time");
   gl.uniform1i(gl.getUniformLocation(program, "compact"), Number(!!scene));
 
@@ -79,6 +81,12 @@ export async function setup(
     gl.uniform3fv(transient, state.transient);
     if (!scene) gl.uniform4fv(encounter, heroLight.encounter);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.uniform1f(
+      bass,
+      scene || document.documentElement.classList.contains("paused")
+        ? 0
+        : orbitPulse(),
+    );
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };

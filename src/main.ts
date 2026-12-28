@@ -1,3 +1,4 @@
+import { setupEncounter } from "./encounter";
 import { startJourney } from "./journey";
 import "./orb.css";
 
@@ -228,6 +229,7 @@ let diskStarted = false;
 function initDisk() {
   if (diskStarted) return;
   diskStarted = true;
+  setupEncounter(document.querySelector<HTMLCanvasElement>(".accretion")!);
   syncDisk = startDisk(
     document.querySelector<HTMLCanvasElement>(".accretion")!,
   );

@@ -1,3 +1,4 @@
+import { musicResponse, unlock, type OrbitSettings } from "./orbit.ts";
 import { vocabulary } from "../src/topics.ts";
 export { DailyBudget } from "./budget.ts";
 import { answers, narrated, welcome, type Topic } from "../src/answers.ts";
@@ -175,7 +176,8 @@ export async function respond(data: unknown, key: string | undefined) {
 export default {
   async fetch(
     request: Request,
-    env: {
+    env: OrbitSettings & {
+      ORBIT_AUDIO?: { fetch(url: string): Promise<Response> };
       GEMINI_API_KEY: string;
       TURNSTILE_SECRET: string;
       DAILY: {
@@ -188,15 +190,18 @@ export default {
       BURST: { limit: (arg: { key: string }) => Promise<{ success: boolean }> };
     },
   ) {
+    const path = new URL(request.url).pathname;
+    const music = path === "/api/music";
+    const orbit = path === "/api/orbit";
     const origin = "https://clarkrdnt.github.io";
     if (
       request.headers.get("Origin") !== origin ||
-      new URL(request.url).pathname != "/api/chat"
+      (!music && !orbit && path !== "/api/chat")
     )
       return new Response(null, { status: 403 });
     const headers = {
       "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Methods": "POST",
+      "Access-Control-Allow-Methods": music ? "GET" : "POST",
       "Access-Control-Allow-Headers": "Content-Type, X-Turnstile-Token",
       "Access-Control-Max-Age": "600",
       "Cache-Control": "no-store",
@@ -204,8 +209,33 @@ export default {
       Vary: "Origin",
     };
     if (request.method === "OPTIONS") return new Response(null, { headers });
+    const ip = request.headers.get("CF-Connecting-IP") || "anonymous";
+    if (music) {
+      if (request.method !== "GET")
+        return new Response(null, { status: 405, headers });
+      if (
+        !(await env.LIMIT.limit({ key: "music:" + ip })).success ||
+        !(await env.BURST.limit({ key: "music" })).success
+      )
+        return new Response(null, { status: 429, headers });
+      try {
+        const file = await env.ORBIT_AUDIO?.fetch(
+          new URL("/ambient.m4a", request.url).href,
+        );
+        if (file?.ok)
+          return musicResponse(
+            new Uint8Array(await file.arrayBuffer()),
+            request.headers.get("range"),
+            headers,
+          );
+      } catch {
+        /* Recording unavailable. */
+      }
+      return new Response(null, { status: 503, headers });
+    }
     // Default to local answers outside the configured Philippine audience.
     if (
+      !orbit &&
       (request as Request & { cf?: { country?: string } }).cf?.country !== "PH"
     )
       return Response.json({ topics: [] }, { headers });
@@ -215,10 +245,15 @@ export default {
       Number(request.headers.get("content-length") ?? Infinity) > 512
     )
       return new Response(null, { status: 400, headers });
-    const ip = request.headers.get("CF-Connecting-IP") || "anonymous";
+
     if (!(await env.LIMIT.limit({ key: ip })).success)
       return new Response(null, { status: 429, headers });
     const body = await request.json().catch(() => null);
+    if (orbit) {
+      if (!(await env.BURST.limit({ key: "orbit" })).success)
+        return new Response(null, { status: 429, headers });
+      return unlock(body, env, headers);
+    }
     if (
       !body ||
       typeof body !== "object" ||
