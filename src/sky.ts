@@ -1,3 +1,4 @@
+import { dawn } from "./theme";
 import { lightGraphics } from "./quality";
 import { createProgram } from "./program";
 
@@ -19,11 +20,12 @@ const vertex = `#version 300 es
 
 const fragment = `#version 300 es
   precision highp float;
+  uniform bool dawn;
   in float shine;
   out vec4 color;
   void main() {
     float d = length(gl_PointCoord - .5);
-    color = vec4(.73, .83, 1., (1. - smoothstep(0., .5, d)) * shine);
+    color = vec4(dawn ? vec3(.16,.26,.56) : vec3(.73,.83,1.), (1. - smoothstep(0., .5, d)) * shine);
   }`;
 
 // One static point buffer. Only the camera, rotation and time vary per frame.
@@ -61,6 +63,7 @@ export function startSky(
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
+    const daylight = gl.getUniformLocation(program, "dawn");
     const time = gl.getUniformLocation(program, "time");
     const camera = gl.getUniformLocation(program, "camera");
     const rotation = gl.getUniformLocation(program, "rotation");
@@ -69,6 +72,7 @@ export function startSky(
     draw = () => {
       const angle = elapsed * 0.007;
       gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1i(daylight, Number(dawn));
       gl.uniform1f(time, elapsed);
       gl.uniform3f(camera, cameraX, cameraY, -scrollY * 0.001);
       gl.uniform2f(rotation, Math.cos(angle), Math.sin(angle));
@@ -134,6 +138,7 @@ export function startSky(
     visible = entry.isIntersecting;
     sync();
   }).observe(host);
+  document.addEventListener("palettechange", () => draw?.());
   document.addEventListener("visibilitychange", sync);
   return sync;
 }

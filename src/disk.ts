@@ -1,3 +1,4 @@
+import { dawn } from "./theme";
 import { orbitPulse } from "./orbit-music";
 import { heroLight } from "./hero-light";
 import lighting from "./assistant.frag?raw";
@@ -21,6 +22,7 @@ export async function setup(
   const program = await createProgram(gl, vertex, source);
   if (!program) return null;
   const bass = gl.getUniformLocation(program, "bass");
+  const daylight = gl.getUniformLocation(program, "dawn");
   const time = gl.getUniformLocation(program, "time");
   gl.uniform1i(gl.getUniformLocation(program, "compact"), Number(!!scene));
 
@@ -87,6 +89,7 @@ export async function setup(
         ? 0
         : orbitPulse(),
     );
+    gl.uniform1i(daylight, Number(dawn));
     gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -298,6 +301,9 @@ export function startDisk(canvas: HTMLCanvasElement) {
     visible = entry.isIntersecting;
     sync();
   }).observe(canvas.parentElement!);
+  document.addEventListener("palettechange", () =>
+    draw?.(elapsed, position, angle.valueAsNumber),
+  );
   document.addEventListener("visibilitychange", sync);
   compactView.addEventListener("change", sync);
   return sync;

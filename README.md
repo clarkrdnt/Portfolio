@@ -107,6 +107,8 @@ The hero uses a WebGL 2 shader in `src/disk.frag` to render orbiting plasma, a t
 
 `src/sky.ts` draws 1,400 stars (600 on lower-powered devices) from a single point buffer. The vertex shader handles perspective and rotation. The disk and starfield share the shader compiler in `src/program.ts` and rebuild their own resources after a WebGL context is restored. The mobile intro test checks for moving foreground stars and keeps the total decoded production JavaScript below 200 kB.
 
+Deep Space is the default, including on light devices. Choose Cosmic Dawn or System beside Resume on desktop or in the mobile menu. The browser stores only the appearance choice in `portfolio-theme`. Blocked storage leaves the controls usable for the current visit. The page resolves the choice before rendering. Both WebGL scenes reuse their existing renderers, and the five-tap experience temporarily keeps its own night palette.
+
 The Motion control near the bottom of the introduction pauses and resumes the background, black hole, contact galaxy and interaction effects. It follows the system's reduced-motion setting on page load and when the preference changes. `src/effects.ts` uses the Web Animations API to move the nebula and nearer stars independently. `src/galaxy.ts` rotates a cached spiral in a tilted plane, with foreground stars orbiting at different speeds. The canvas stops when it leaves the viewport, and the background pauses when the tab is hidden.
 
 ## Sources and credits

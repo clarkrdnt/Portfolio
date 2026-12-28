@@ -1,3 +1,4 @@
+import { dawn } from "./theme";
 import { lightGraphics } from "./quality";
 import { introSound } from "./introSound";
 
@@ -10,6 +11,31 @@ export function setupOpening() {
   replay.onclick = () => playOpening(true);
   playOpening(false);
 }
+
+const dawnColors = {
+  arms: ["#4265b8", "#ee922d"],
+  dust: ["#244594", "#b65814"],
+  stars: ["#3d60b8", "#c8722b"],
+  sky: "#1e387d",
+  flare: "#ffc275",
+  streak: "#ffbf62",
+  halo: "#ff9b35",
+  rim: "#ffcb77",
+  lane: "#b95e19",
+  disk: "#ffbf60",
+};
+const nightColors = {
+  arms: ["#689bff", "#a6baff"],
+  dust: ["#a5ccff", "#d2dfff"],
+  stars: ["#619cff", "#afc7ff"],
+  sky: "#e3f0ff",
+  flare: "#c7e3ff",
+  streak: "#b6d5ff",
+  halo: "#739aff",
+  rim: "#bad6ff",
+  lane: "#9dbfff",
+  disk: "#92bbff",
+};
 
 function playOpening(manual: boolean) {
   if (document.querySelector(".merger")) return;
@@ -160,7 +186,8 @@ function playOpening(manual: boolean) {
     }
     const x = w * 0.5 + (cx - w * 0.5) * reveal;
     const y = h * 0.47 + (cy - h * 0.47) * reveal;
-    ctx.fillStyle = "#e3f0ff";
+    const colors = dawn ? dawnColors : nightColors;
+    ctx.fillStyle = colors.sky;
     for (const [sx, sy, b] of stars) {
       ctx.globalAlpha = b * 0.78;
       const drift = 1 + t * 0.015 + after * 0.13;
@@ -218,7 +245,7 @@ function playOpening(manual: boolean) {
     // luminous tidal arms that gradually flatten into the disk.
     for (let side = 0; side < 2; side++) {
       const phase = angle + Math.PI * side;
-      const hue = side ? "#a6baff" : "#689bff";
+      const hue = colors.arms[side];
       const tidal = smooth(clamp((p - 0.45) / 0.55));
       const opacity =
         (0.38 + 0.62 * tidal) * (1 - smooth(clamp((after - 0.5) / 1.13)));
@@ -237,7 +264,7 @@ function playOpening(manual: boolean) {
           0.53,
         );
       }
-      ctx.fillStyle = side ? "#d2dfff" : "#a5ccff";
+      ctx.fillStyle = colors.dust[side];
       for (const [seed, q, b] of debris) {
         const spread =
           (b - 0.5) * (0.05 + 0.09 * tidal) * Math.sin(seed * 3 + q * 9);
@@ -263,7 +290,7 @@ function playOpening(manual: boolean) {
       if (r < 0.5) return;
       const cx = separation * Math.cos(a),
         cy = separation * plane * depth;
-      const tint = blue ? "#619cff" : "#afc7ff";
+      const tint = colors.stars[blue ? 0 : 1];
       glow(cx, cy, r * 5.6, tint, 0.54);
       glow(cx, cy, r * 2.3, tint, 0.85);
       ctx.save();
@@ -283,8 +310,8 @@ function playOpening(manual: boolean) {
     drawStar(angle + (front ? 0 : Math.PI), front);
     if (p > 0.92) {
       const flare = smooth(clamp((p - 0.92) / 0.08)) * Math.exp(-after * 4.4);
-      glow(0, 0, size * (0.3 + after), "#c7e3ff", flare);
-      glow(0, 0, size * 1.28, "#b6d5ff", flare, 0.07);
+      glow(0, 0, size * (0.3 + after), colors.flare, flare);
+      glow(0, 0, size * 1.28, colors.streak, flare, 0.07);
     }
     if (target) {
       const wave = after ** 0.76;
@@ -302,14 +329,14 @@ function playOpening(manual: boolean) {
       const hole = smooth(clamp((after - 0.08) / 1.2));
       const r = target.width * 0.1214 * hole;
       if (r > 0) {
-        glow(0, 0, r * 2.45, "#739aff", 0.86);
+        glow(0, 0, r * 2.45, colors.halo, 0.86);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
         ctx.fillStyle = "#010311";
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#bad6ff";
+        ctx.strokeStyle = colors.rim;
         ctx.lineWidth = 1.25;
         ctx.stroke();
         ctx.globalCompositeOperation = "lighter";
@@ -327,10 +354,10 @@ function playOpening(manual: boolean) {
           );
           ctx.globalAlpha = (0.09 + 0.16 * Math.cos(lane * 0.5) ** 2) * hole;
           ctx.lineWidth = Math.max(1, r * 0.034);
-          ctx.strokeStyle = "#9dbfff";
+          ctx.strokeStyle = colors.lane;
           ctx.stroke();
         }
-        glow(0, r * 0.1, r * 3.65, "#92bbff", 0.82, 0.045);
+        glow(0, r * 0.1, r * 3.65, colors.disk, 0.82, 0.045);
       }
     }
     ctx.restore();

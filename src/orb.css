@@ -86,7 +86,7 @@ html:not(.paused) .ask-orb:hover {
   display: none;
 }
 @media (min-width: 761px) {
-  .playback {
+  .dock .playback {
     margin-right: max(0px, calc(88px - 6.5vw));
   }
   .near-home {

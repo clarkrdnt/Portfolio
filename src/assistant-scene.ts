@@ -192,6 +192,7 @@ export function assistantScene(
     attributes: true,
     attributeFilter: ["data-mini"],
   });
+  document.addEventListener("palettechange", sync);
   document.addEventListener("visibilitychange", sync);
   new MutationObserver(sync).observe(document.documentElement, {
     attributeFilter: ["class"],

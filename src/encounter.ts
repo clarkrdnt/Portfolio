@@ -1,3 +1,4 @@
+import { syncPalette } from "./theme";
 import "./constellation.css";
 import { orbitRequest, setupOrbitMusic } from "./orbit-music";
 import "./encounter.css";
@@ -229,6 +230,7 @@ export function setupEncounter(canvas: HTMLCanvasElement) {
     const before = canvas.getBoundingClientRect();
     room.prepend(space);
     room.showModal();
+    syncPalette();
     music.start();
     say("You found me. What is the word that opens this place?");
     if (
@@ -300,6 +302,7 @@ export function setupEncounter(canvas: HTMLCanvasElement) {
     count = 0;
     reset();
     room.before(space);
+    syncPalette();
     handle.focus({ preventScroll: true });
   };
   window.addEventListener("pagehide", () => {

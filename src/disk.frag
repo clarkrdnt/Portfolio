@@ -69,6 +69,7 @@ float emission(float radius, float azimuth) {
 }
 
 uniform float bass;
+uniform bool dawn;
 // DISK_LIGHTING
 void main() {
     vec2 frame = (uv * vec2(1672.,941.) - vec2(1245.,470.)) / 203.;
@@ -149,5 +150,11 @@ void main() {
     glow = illuminate(glow,p,r,angle,tilt,scatter,skyY);
     glow += bass * (vec3(.16,.28,.42)*exp(-abs(r-1.04)*13.) + .19*glow);
     float alpha = max(1.-smoothstep(1.12,1.84,r),min(1.,glow.b*1.6));
+    if (dawn) {
+        // Keep the same accretion detail and voice pulses in sunlight.
+        vec3 gold = vec3(glow.b*1.16, glow.g*.93+glow.b*.12, glow.r*.88);
+        color = vec4(gold+vec3(.033,.049,.118)*alpha, alpha);
+        return;
+    }
     color = vec4(glow+vec3(.002,.004,.015)*alpha,alpha);
 }

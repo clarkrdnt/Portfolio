@@ -2,6 +2,14 @@ import { animateSlide, showPhotos, swipe } from "./photos";
 export function setupMedia(gallery: HTMLElement) {
   const slides = gallery.querySelectorAll<HTMLElement>(".slide");
   const thumbs = gallery.querySelectorAll<HTMLButtonElement>(".thumbs button");
+  const strip = gallery.querySelector<HTMLElement>(".thumbs")!;
+  function updateEdges() {
+    const remaining = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    strip.toggleAttribute("data-before", strip.scrollLeft > 1);
+    strip.toggleAttribute("data-after", remaining > 1);
+  }
+  new ResizeObserver(updateEdges).observe(strip);
+  strip.addEventListener("scroll", updateEdges, { passive: true });
   const video = gallery.querySelector("video")!;
   const [caption, count] = gallery.querySelectorAll(".caption span");
   const watch = gallery.querySelector<HTMLButtonElement>(".watch")!;
@@ -24,7 +32,6 @@ export function setupMedia(gallery: HTMLElement) {
     if (next !== last) lastPhoto = next;
     slides[index].hidden = false;
     if (index !== last) animateSlide(slides[index], direction);
-    const strip = thumbs[index].parentElement!;
     if (strip.scrollWidth > strip.clientWidth) {
       const thumb = thumbs[index].getBoundingClientRect(),
         row = strip.getBoundingClientRect();

@@ -16,6 +16,9 @@
   --nebula-image: url(/nebula.webp);
   --horizon-image: url(/horizon.webp);
   color-scheme: dark;
+  --ink: #fafbff;
+  --panel: #0b1123;
+  --tint: #adc8ff21;
   --muted: #cbd4e8;
   --blue: #adc8ff;
   --hero-size: clamp(36px, 4.17vw, 60px);
@@ -51,7 +54,7 @@ body {
   font:
     500 var(--body-size)/var(--body-leading) Manrope,
     sans-serif;
-  color: #fafbff;
+  color: var(--ink);
 }
 .deep-space {
   position: fixed;
@@ -527,11 +530,17 @@ h1 em {
   }
   .dock {
     position: static;
-    grid-template-columns: 1fr auto;
     padding: 28px 0 max(20px, env(safe-area-inset-bottom));
   }
+}
+/* Leave room for the playback controls and the floating assistant. */
+@media (max-width: 900px) {
   .scroll {
     display: none;
+  }
+  .dock {
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
   }
 }
 @media (max-width: 375px) {
@@ -1501,6 +1510,22 @@ dialog h3 {
     scrollbar-width: thin;
     scrollbar-color: #738cc8 transparent;
   }
+  .thumbs[data-before],
+  .thumbs[data-after] {
+    mask-image: linear-gradient(
+      to right,
+      var(--start, black),
+      black 26px,
+      black calc(100% - 26px),
+      var(--end, black)
+    );
+  }
+  .thumbs[data-before] {
+    --start: transparent;
+  }
+  .thumbs[data-after] {
+    --end: transparent;
+  }
   .thumbs button {
     flex: none;
   }
@@ -1789,18 +1814,28 @@ html {
   }
   .angle-control {
     gap: 5px;
-  }
-  .angle-control input {
-    width: 13vw;
-  }
-  .angle-control {
     font-size: 12px;
   }
+  .angle-control input {
+    width: clamp(62px, 12vw, 94px);
+  }
+  #home > .space .sky {
+    bottom: 12%;
+  }
+  #home > .space .accretion {
+    mask-image: linear-gradient(to left, transparent, black 8%);
+  }
+}
+@media (max-width: 545px) and (orientation: landscape) {
   .angle-control label {
-    white-space: normal;
-    max-width: 52px;
-    line-height: 1.1;
-    text-align: right;
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .angle-control input {
+    width: 18vw;
+  }
+  .intro .availability {
+    text-wrap: balance;
   }
 }
 @media (max-width: 760px) {
@@ -2144,8 +2179,8 @@ html.booting {
     transform: rotate(-45deg);
   }
 }
-@media (max-width: 490px) {
-  .playback {
+@media (max-width: 540px) {
+  .dock .playback {
     display: contents;
   }
   .replay {
@@ -2678,6 +2713,11 @@ html:not(.paused) .button:active {
     display: none;
   }
 }
+@media (max-width: 350px) {
+  .social .copy-hero svg {
+    display: none;
+  }
+}
 @media (max-width: 375px) {
   .copy-hero {
     margin-left: 2px;
@@ -2718,6 +2758,49 @@ html:not(.paused) .button:active {
 @media (min-width: 761px) {
   .intro {
     padding-bottom: 118px;
+  }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #nav.open {
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    padding-block: 8px max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+    text-align: center;
+  }
+}
+@media (max-width: 490px) and (orientation: portrait) and (max-height: 690px) {
+  #home {
+    --sky-height: max(246px, 40svh);
+  }
+  #home > .space .sky {
+    top: 24px;
+  }
+  .intro h1 {
+    margin-bottom: 12px;
+  }
+  .intro .actions {
+    margin-top: 14px;
+  }
+  #home .dock {
+    padding-top: 6px;
+  }
+}
+@media (min-width: 546px) and (max-width: 760px) and (max-height: 380px) {
+  .orbit {
+    height: calc(64px + 10vw);
+  }
+  .intro {
+    padding-top: 76px;
+  }
+  .intro h1 {
+    margin-bottom: 16px;
+  }
+  .intro .actions {
+    margin-top: 8px;
+  }
+  #home .dock {
+    padding-block: clamp(0px, 25svh - 80px, 12px)
+      max(6px, env(safe-area-inset-bottom));
   }
 }
 /* Landscape phones can fit the full navigation but have little vertical room. */
@@ -2987,6 +3070,9 @@ html:not(.paused) .button:active {
   line-height: 1.6;
 }
 .timeline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #d7e5ff;
   text-decoration: underline;
   text-decoration-color: #698abc;

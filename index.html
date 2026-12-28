@@ -54,7 +54,25 @@
       href="/horizon-small.webp"
       media="(max-width: 760px)"
     />
+    <script>
+      // Resolve the preference before the first paint, even on a slow connection.
+      const root = document.documentElement;
+      let theme = "dark";
+      try {
+        const saved = localStorage.getItem("portfolio-theme");
+        if (saved === "light" || saved === "system") theme = saved;
+      } catch {}
+      root.dataset.preference = theme;
+      const light =
+        theme === "light" ||
+        (theme === "system" &&
+          matchMedia("(prefers-color-scheme: light)").matches);
+      root.dataset.theme = light ? "light" : "dark";
+      if (light)
+        document.querySelector('meta[name="theme-color"]').content = "#f3f6fc";
+    </script>
     <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/theme.css" />
     <script>
       try {
         if (localStorage.getItem("portfolio-motion") === "off")
@@ -92,12 +110,50 @@
           <a href="#skills">Skills</a><a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
-        <a
-          class="button resume"
-          href="%BASE_URL%Clark-Ardiente-Resume.pdf"
-          download
-          >Resume <i data-lucide="download"></i
-        ></a>
+        <div class="header-tools">
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Choose theme"
+            aria-expanded="false"
+            aria-controls="theme-picker"
+            title="Choose theme"
+          >
+            <i data-lucide="moon"></i><i data-lucide="sun"></i
+            ><i data-lucide="monitor"></i>
+          </button>
+          <div
+            id="theme-picker"
+            role="radiogroup"
+            aria-label="Appearance"
+            hidden
+          >
+            <label
+              ><input type="radio" name="theme" value="dark" /><i
+                data-lucide="moon"
+              ></i
+              >Deep Space</label
+            >
+            <label
+              ><input type="radio" name="theme" value="light" /><i
+                data-lucide="sun"
+              ></i
+              >Cosmic Dawn</label
+            >
+            <label
+              ><input type="radio" name="theme" value="system" /><i
+                data-lucide="monitor"
+              ></i
+              >System</label
+            >
+          </div>
+          <a
+            class="button resume"
+            href="%BASE_URL%Clark-Ardiente-Resume.pdf"
+            download
+            >Resume <i data-lucide="download"></i
+          ></a>
+        </div>
         <button
           class="menu"
           aria-label="Toggle navigation"

@@ -634,6 +634,69 @@ html .unknown[data-mini] .cosmos {
     padding-block: 4px;
   }
 }
+/* On short screens the live disk shares the title bar with the controls. */
+@media (orientation: landscape) and (max-height: 520px) {
+  dialog.unknown:not([data-mini]),
+  dialog.unknown[data-expanded]:not([data-mini]) {
+    --scene-width: 84px;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    height: calc(100dvh - 8px - max(8px, env(safe-area-inset-bottom)));
+  }
+  .unknown:not([data-mini]) .scene {
+    position: absolute;
+    top: 2px;
+    left: 8px;
+    width: var(--scene-width);
+  }
+  .unknown:not([data-mini]) .scene .cosmos {
+    height: 44px;
+    border-radius: 50%;
+  }
+  .unknown:not([data-keyboard]) .topline {
+    padding-left: calc(var(--scene-width) + 14px);
+  }
+  .unknown:has(.skip-answer:not([hidden])):not([data-mini]) {
+    --scene-width: 46px;
+  }
+  .unknown .topline button {
+    min-width: 44px;
+    height: 44px;
+  }
+  .unknown .composer {
+    padding: 5px 12px 8px;
+  }
+  .unknown .thread {
+    padding-inline: 12px;
+  }
+  .unknown .choices {
+    gap: 8px;
+  }
+  .unknown .reply {
+    margin: 6px 0 10px;
+  }
+}
+@media (max-width: 490px) and (orientation: landscape) {
+  dialog.unknown:not([data-mini]):not([data-expanded]) {
+    height: min(85dvh, 100dvh - 48px);
+  }
+  .unknown:not([data-mini]) .scene {
+    top: 27px;
+  }
+}
+@media (max-width: 425px) and (orientation: landscape) {
+  .unknown:not([data-mini]) .topline {
+    padding-left: 12px;
+  }
+  .unknown:not([data-mini]) .scene {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  .unknown .topline button {
+    min-width: 36px;
+  }
+}
 @media (max-width: 355px) {
   .unknown .topline {
     gap: 0;

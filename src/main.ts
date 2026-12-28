@@ -1,3 +1,4 @@
+import { setupTheme } from "./theme";
 import { setupEncounter } from "./encounter";
 import { startJourney } from "./journey";
 import "./orb.css";
@@ -29,6 +30,9 @@ import {
   Mail,
   Phone,
   Menu,
+  Moon,
+  Sun,
+  Monitor,
   X,
   Pause,
   Play,
@@ -58,6 +62,9 @@ createIcons({
     Mail,
     Phone,
     Menu,
+    Moon,
+    Sun,
+    Monitor,
     X,
     Pause,
     Play,
@@ -88,6 +95,7 @@ launch.onclick = async () => {
 };
 const menu = document.querySelector<HTMLButtonElement>(".menu")!;
 const narrow = matchMedia("(max-width: 760px)");
+setupTheme(nav, narrow);
 function placeOrb() {
   const resume = document.querySelector(".bar .resume")!;
   if (narrow.matches) resume.before(launch);
@@ -100,7 +108,11 @@ function toggleMenu(open: boolean) {
 }
 menu.onclick = () => toggleMenu(!nav.classList.contains("open"));
 document.addEventListener("click", (e) => {
-  if (!menu.contains(e.target as Node)) toggleMenu(false);
+  if (
+    !menu.contains(e.target as Node) &&
+    !(e.target as Element).closest("#theme-picker")
+  )
+    toggleMenu(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && nav.classList.contains("open")) {
