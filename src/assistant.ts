@@ -353,20 +353,15 @@ async function ask(q: string, preset?: Topic) {
       fallback !== "resume" &&
       !restricted(q)
     ) {
-      // Verification and upstream routing share one overall deadline.
-      const signal = AbortSignal.any([
-        controller.signal,
-        AbortSignal.timeout(9500),
-      ]);
+      const authorization = await verification.authorize(controller.signal);
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: await verification.headers(signal),
+        ...authorization,
         body: JSON.stringify({
           ids,
           previous:
             previous && narrated.includes(previous) ? previous : undefined,
         }),
-        signal,
       });
       if (response.ok) {
         const selected: unknown = (await response.json()).topics;

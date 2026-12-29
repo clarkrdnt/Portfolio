@@ -26,6 +26,7 @@ jobs:
       - run: npx playwright install --with-deps chrome
       # Avoid competing software-rendered WebGL scenes on the hosted runner.
       - run: npm test -- --workers=1
+      - run: node tests/turnstile.mjs
       - run: npm run build:pages
         env:
           VITE_CHAT_ENDPOINT: ${{ vars.VITE_CHAT_ENDPOINT }}

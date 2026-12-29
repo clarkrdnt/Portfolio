@@ -232,9 +232,20 @@ html:has(#nav.open) dialog.unknown {
 }
 .unknown .verification {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   flex: none;
   line-height: 0;
+}
+.unknown .verification > button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--blue);
 }
 .unknown .composer {
   padding: 10px 16px 14px;

@@ -12,6 +12,8 @@ interface Turnstile {
       callback(token: string): void;
       "error-callback"(): boolean;
       "timeout-callback"(): void;
+      "before-interactive-callback"(): void;
+      "unsupported-callback"(): void;
     },
   ): string;
   remove(widget: string): void;
@@ -43,15 +45,22 @@ function loadWidget() {
   }));
 }
 
-// One in-memory challenge per draft. Never send the draft to Turnstile.
+// Keep one pre-check per draft. A failed pre-check can be retried once on Send.
 export function chatVerification(host: HTMLElement) {
   let draft: ReturnType<typeof start> | undefined;
   function start() {
     const controller = new AbortController();
-    // Discard idle challenges before Cloudflare's five-minute expiry.
     const expiry = window.setTimeout(cancel, 240000);
-    const result = verify("chat", host, controller.signal).catch(() => null);
-    return { controller, expiry, result };
+    const state = { failed: false, interactive: false, onPrompt: () => {} };
+    const result = verify("chat", host, controller.signal, () => {
+      if (state.interactive || controller.signal.aborted) return;
+      state.interactive = true;
+      state.onPrompt();
+    }).catch(() => {
+      state.failed = true;
+      return null;
+    });
+    return { controller, expiry, result, state };
   }
   function cancel() {
     if (!draft) return;
@@ -62,31 +71,58 @@ export function chatVerification(host: HTMLElement) {
   function prepare() {
     if (import.meta.env.PROD) draft ??= start();
   }
-  async function headers(signal: AbortSignal): Promise<HeadersInit> {
+  async function authorize(signal: AbortSignal): Promise<RequestInit> {
     signal.throwIfAborted();
-    if (import.meta.env.DEV) return { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    const deadline = AbortSignal.timeout(9500);
+    if (import.meta.env.DEV)
+      return { headers, signal: AbortSignal.any([signal, deadline]) };
+    if (draft?.state.failed) cancel();
     const current = draft ?? start();
     draft = undefined;
     clearTimeout(current.expiry);
-    // Interactive prompts do not restart this post-submit deadline.
     const stop = () => current.controller.abort();
     signal.addEventListener("abort", stop, { once: true });
-    const timer = window.setTimeout(stop, 3000);
+    let timer = window.setTimeout(stop, 4500);
+    const local = document.createElement("button");
+    local.type = "button";
+    local.textContent = "Use saved answer";
+    local.onclick = stop;
+    // Only Cloudflare's interactive mode gives a visitor extra time.
+    current.state.onPrompt = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(stop, 20000);
+      host.append(local);
+    };
+    if (current.state.interactive) current.state.onPrompt();
     try {
       const token = await current.result;
       signal.throwIfAborted();
       if (!token || current.controller.signal.aborted)
         throw new Error("Verification incomplete");
-      return { "Content-Type": "application/json", "X-Turnstile-Token": token };
+      headers["X-Turnstile-Token"] = token;
+      const routeDeadline = current.state.interactive
+        ? AbortSignal.timeout(9500)
+        : deadline;
+      return { headers, signal: AbortSignal.any([signal, routeDeadline]) };
     } finally {
+      current.state.onPrompt = () => {};
+      local.remove();
       clearTimeout(timer);
       signal.removeEventListener("abort", stop);
     }
   }
-  return { prepare, cancel, headers };
+  return { prepare, cancel, authorize };
 }
 
-async function verify(action: Action, host: HTMLElement, signal: AbortSignal) {
+async function verify(
+  action: Action,
+  host: HTMLElement,
+  signal: AbortSignal,
+  onPrompt: () => void,
+) {
   const container = document.createElement("div");
   let remove: (() => void) | undefined;
   try {
@@ -109,6 +145,8 @@ async function verify(action: Action, host: HTMLElement, signal: AbortSignal) {
               fail();
               return true;
             },
+            "before-interactive-callback": onPrompt,
+            "unsupported-callback": fail,
             "timeout-callback": fail,
           });
           remove = () => api.remove(widget);

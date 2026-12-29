@@ -28,7 +28,8 @@ try {
       body: `window.turnstile = {
       render(host,opts) {
         window.challenge=opts;
-        host.style.height="65px";
+        host.style.height=opts.size==="compact"?"140px":"65px";
+        host.style.width=opts.size==="compact"?"150px":"300px";
         host.textContent="Simulated challenge";
         return "id";
       },
@@ -67,43 +68,94 @@ try {
   await expect(chat.locator(".verification")).toBeEmpty();
   expect(posts).toBe(0);
   await chat.getByRole("button", { name: "Clear chat" }).click();
+  const clear = () => chat.getByRole("button", { name: "Clear chat" }).click();
+  const local = chat.getByRole("button", { name: "Use saved answer" });
+
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await ask();
+    await page.evaluate(() =>
+      window.challenge["before-interactive-callback"](),
+    );
+    expect(await page.evaluate(() => window.challenge.size)).toBe(
+      width === 320 ? "compact" : "normal",
+    );
+    await expect(local).toBeInViewport({ ratio: 1 });
+    await expect(chat.getByText("Simulated challenge")).toBeInViewport({
+      ratio: 1,
+    });
+    await local.tap();
+    await expect(chat.locator(".reply")).toContainText("176");
+    await expect(chat.locator(".verification")).toBeEmpty();
+    await page.evaluate(() => window.challenge.callback("late"));
+    expect(posts).toBe(0);
+    await clear();
+  }
+  // The interactive wait and routing deadline must both outlast the automatic check.
   await ask();
-  await page.evaluate(() =>
-    window.challenge["before-interactive-callback"]?.(),
-  );
-  await expect(chat.locator(".reply")).toContainText("176", { timeout: 4200 });
-  await expect(chat.locator(".verification")).toBeEmpty();
-  expect(posts).toBe(0);
-  await page.evaluate(() => window.challenge.callback("late"));
-  await chat.getByRole("button", { name: "Clear chat" }).click();
+  await page.evaluate(() => window.challenge["before-interactive-callback"]());
+  await page.waitForTimeout(10000);
+  await expect(local).toBeVisible();
+  await expect(chat.locator(".reply")).toHaveCount(0);
+  await page.evaluate(() => window.challenge.callback("fixture"));
+  await expect(chat.locator(".reply")).toContainText("176");
+  expect(verified).toBe(true);
+  expect(posts).toBe(1);
+  await clear();
   await field.fill("How did Clark test AeroDrop?");
   await expect(chat.locator(".verification")).toContainText(
     "Simulated challenge",
   );
-  await page.evaluate(() =>
-    window.challenge["before-interactive-callback"]?.(),
-  );
-  await page.waitForTimeout(3200);
-  expect(posts).toBe(0);
-  await page.evaluate(() => window.challenge.callback("fixture"));
+  await page.evaluate(() => window.challenge["before-interactive-callback"]());
+  await expect(local).toBeHidden();
   await field.press("Enter");
+  await expect(local).toBeVisible();
+  await page.evaluate(() => window.challenge.callback("fixture"));
   await expect(chat.locator(".reply")).toContainText("176");
-  expect(posts).toBe(1);
-  expect(verified).toBe(true);
-  expect(await page.evaluate(() => window.removed)).toBe(5);
-  await chat.getByRole("button", { name: "Clear chat" }).click();
+  expect(posts).toBe(2);
+  await clear();
+  // A failed pre-check gets one fresh widget on submission.
   await field.fill("How did Clark test AeroDrop?");
-  await expect(chat.locator(".verification")).toBeVisible();
+  await expect(chat.locator(".verification")).toContainText(
+    "Simulated challenge",
+  );
+  await page.evaluate(() => window.challenge["error-callback"]("fixture"));
+  await expect(chat.locator(".verification")).toBeEmpty();
+  await field.press("Enter");
+  await expect(chat.locator(".verification")).toContainText(
+    "Simulated challenge",
+  );
+  await page.evaluate(() => window.challenge.callback("fixture"));
+  await expect(chat.locator(".reply")).toContainText("176");
+  expect(posts).toBe(3);
+  await clear();
+  await field.fill("How did Clark test AeroDrop?");
+  await expect(chat.locator(".verification")).toContainText(
+    "Simulated challenge",
+  );
   await field.fill("");
   await expect(chat.locator(".verification")).toBeEmpty();
   await page.evaluate(() => window.challenge.callback("discarded"));
-  expect(posts).toBe(1);
+  expect(posts).toBe(3);
   stallRouter = true;
   await ask();
   await page.waitForTimeout(1800);
   await page.evaluate(() => window.challenge.callback("fresh"));
   await expect(chat.locator(".reply")).toContainText("176", { timeout: 9000 });
-  expect(posts).toBe(2);
+  expect(posts).toBe(4);
+  await clear();
+  await page.clock.install();
+  await ask();
+  await page.evaluate(() => window.challenge["before-interactive-callback"]());
+  await expect(local).toBeVisible();
+  await page.clock.fastForward(20100);
+  await expect(chat.locator(".verification")).toBeEmpty();
+  await expect(chat.locator(".reply")).toContainText("176");
+  expect(posts).toBe(4);
   console.log(
     "Stall, late token, cancellation, interaction, draft reset, upstream timeout and retry passed",
   );
