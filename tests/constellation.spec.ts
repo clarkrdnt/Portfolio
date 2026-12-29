@@ -311,14 +311,36 @@ test("galaxies keep turning while the letter stays readable, and can be paused",
   await note.getByRole("button", { name: "Scatter petals" }).click();
   await expect(d.locator(".petal").first()).toBeVisible();
   expect((await paper.textContent())!.length).toBeLessThan(200);
-  await expect(paper).toHaveText("Dear reader,\n\nA long letter.");
-  const cursor = () =>
-    paper.evaluate((el) => Number(getComputedStyle(el, "::after").opacity));
-  await expect
-    .poll(cursor, { intervals: [35], timeout: 1500 })
-    .toBeLessThan(0.1);
+  // The fade completes only 160ms before the next character. Observe painted
+  // frames in the page so a busy CI host cannot miss it between round trips.
+  const faded = await paper.evaluate(
+    (el) =>
+      new Promise<boolean>((resolve) => {
+        const sentence = "Dear reader,\n\nA long letter.";
+        const deadline = performance.now() + 5000;
+        function sample() {
+          if (
+            el.textContent === sentence &&
+            Number(getComputedStyle(el, "::after").opacity) < 0.1
+          ) {
+            resolve(true);
+          } else if (
+            performance.now() > deadline ||
+            (el.textContent?.length ?? 0) > sentence.length
+          ) {
+            resolve(false);
+          } else requestAnimationFrame(sample);
+        }
+        sample();
+      }),
+  );
+  expect(faded).toBe(true);
   await expect(paper).toContainText("A long letter. A");
-  expect(await cursor()).toBe(1);
+  expect(
+    await paper.evaluate((el) =>
+      Number(getComputedStyle(el, "::after").opacity),
+    ),
+  ).toBe(1);
   await skip.click();
   await expect(skip).toBeHidden();
   expect((await paper.textContent())!.length).toBeGreaterThan(1000);

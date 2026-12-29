@@ -65,7 +65,12 @@ test("the hero responds to a hold, release and the same voice envelope as chat",
   await expect.poll(async () => (await read()).charge).toBeGreaterThan(0.5);
   await page.mouse.up();
   await expect.poll(async () => (await read()).wave).toBeLessThan(0.9);
-  await expect.poll(async () => (await read()).wave).toBe(1);
+  await expect
+    .poll(async () => (await read()).wave, {
+      timeout: 10000,
+      intervals: [100, 200],
+    })
+    .toBe(1);
   await page.getByRole("button", { name: /Ask Clark/ }).click();
   const d = page.locator("dialog.unknown");
   await d.getByRole("button", { name: "Voice off" }).click();
