@@ -127,7 +127,11 @@ test("the second gate requires both codes and keeps the letter out of ordinary r
   const config = {
     ...env,
     ORBIT_FACTS: JSON.stringify({ admiration: "A", hint: "B", morse: ".-" }),
-    ORBIT_LETTER: JSON.stringify({ initial: "A", letter: "Test letter" }),
+    ORBIT_LETTER: JSON.stringify({
+      initial: "A",
+      letter: "Test letter",
+      postscript: "Private ending",
+    }),
   };
   const mismatch = {
     ...config,
@@ -137,10 +141,22 @@ test("the second gate requires both codes and keeps the letter out of ordinary r
     (await post({ code: "sample", key: ".-" }, mismatch)).status,
     503,
   );
+  const oversized = {
+    ...config,
+    ORBIT_LETTER: JSON.stringify({
+      initial: "A",
+      letter: "Test letter",
+      postscript: "x".repeat(361),
+    }),
+  };
+  assert.equal(
+    (await post({ code: "sample", key: "A" }, oversized)).status,
+    503,
+  );
   for (const key of ["A", ".-"])
     assert.deepEqual(
       await (await post({ code: "sample", key }, config)).json(),
-      { letter: "Test letter" },
+      { letter: "Test letter", postscript: "Private ending" },
     );
   for (const body of [
     { code: "sample" },
@@ -149,6 +165,8 @@ test("the second gate requires both codes and keeps the letter out of ordinary r
     { key: ".-" },
   ])
     assert.ok(
-      !(await (await post(body, config)).text()).includes("Test letter"),
+      !/Test letter|Private ending/.test(
+        await (await post(body, config)).text(),
+      ),
     );
 });

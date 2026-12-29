@@ -9,7 +9,7 @@ skills: programming languages and tools
 projects: overview of what he built
 aero: AeroDrop campus drone ordering, Flutter and personal role
 tests: AeroDrop testing, unit and integration test counts
-qa: general software testing approach, bug investigation and Playwright QA report
+qa: general software testing approach, bug investigation and portfolio QA report
 safe: SafeDegrees hardware, sensors and IoT
 synith: SynithAI music, payments and AI
 education: university degree, graduation and honors

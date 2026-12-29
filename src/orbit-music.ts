@@ -42,11 +42,31 @@ export function setupOrbitMusic(button: HTMLButtonElement) {
   let fading: HTMLAudioElement | undefined,
     fadeTimer = 0,
     mix = 1;
+  // The user's slider stays the upper bound. Only the Sunbreak track ducks.
+  let envelope = 1,
+    levelTimer = 0;
+  function letterLevel(level: number) {
+    clearInterval(levelTimer);
+    const from = envelope;
+    if (level === from) return;
+    if (audio !== hint || audio.paused || document.hidden) {
+      envelope = level;
+      applyGain();
+      return;
+    }
+    const start = performance.now();
+    levelTimer = window.setInterval(() => {
+      const t = Math.min(1, (performance.now() - start) / 2400);
+      envelope = from + (level - from) * t * t * (3 - 2 * t);
+      applyGain();
+      if (t === 1) clearInterval(levelTimer);
+    }, 70);
+  }
   function applyGain() {
     const gain = slider.valueAsNumber / 100;
     chime.volume = gain;
     chime.muted = gain === 0;
-    audio.volume = gain * mix;
+    audio.volume = gain * mix * (audio === hint ? envelope : 1);
     audio.muted = gain === 0;
     if (fading) {
       fading.volume = gain * (1 - mix);
@@ -144,6 +164,7 @@ export function setupOrbitMusic(button: HTMLButtonElement) {
     if (enabled) play();
   }
   return {
+    letterLevel,
     chime() {
       if (!enabled || chime.muted) return;
       if (!chime.hasAttribute("src") || chime.error)
@@ -174,6 +195,8 @@ export function setupOrbitMusic(button: HTMLButtonElement) {
       button.hidden = false;
     },
     stop() {
+      clearInterval(levelTimer);
+      envelope = 1;
       finishFade();
       enabled = false;
       active = undefined;

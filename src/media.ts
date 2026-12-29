@@ -41,7 +41,7 @@ export function setupMedia(gallery: HTMLElement) {
     }
     thumbs[index].setAttribute("aria-pressed", "true");
     caption.textContent = slides[index].dataset.caption!;
-    count.textContent = `${index + 1} / ${slides.length}`;
+    count.textContent = `${index === last ? "Video" : "Image"} ${index + 1} of ${slides.length}`;
     gallery.classList.toggle("video-mode", index === last);
     watch.querySelector("span")!.textContent =
       index === last ? "Back to photos" : "Watch explainer";

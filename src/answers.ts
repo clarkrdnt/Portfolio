@@ -4,7 +4,7 @@ export const answers = {
     "about",
   ],
   skills: [
-    "Clark uses React and TypeScript for the web, Flutter and Dart for mobile, and Node.js and PostgreSQL for backend work. His testing tools include Playwright, Robot Framework and SeleniumLibrary.",
+    "Clark uses React and TypeScript for the web, Flutter and Dart for mobile, and Node.js and PostgreSQL for backend work.",
     "skills",
   ],
   projects: [

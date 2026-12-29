@@ -81,26 +81,26 @@ test("galleries support keyboard arrows, direct selection, wraparound and logo",
   await aero.getByRole("button", { name: "Next image" }).click();
   await expect(aero.getByRole("img", { name: /parcel logo/ })).toBeVisible();
   await page.keyboard.press("End");
-  await expect(aero.getByText("4 / 4")).toBeVisible();
+  await expect(aero.getByText("Video 4 of 4")).toBeVisible();
   await aero.getByRole("button", { name: "Back to photos" }).click();
-  await expect(aero.getByText("3 / 4")).toBeVisible();
+  await expect(aero.getByText("Image 3 of 4")).toBeVisible();
   await page.keyboard.press("Home");
-  await expect(aero.getByText("1 / 4")).toBeVisible();
+  await expect(aero.getByText("Image 1 of 4")).toBeVisible();
   await expect(
     aero.getByRole("button", { name: /Choosing a drop zone/ }),
   ).toBeFocused();
   const safe = page.getByRole("group", { name: "SafeDegrees gallery" });
   await safe.getByRole("button", { name: /our team with/i }).click();
-  await expect(safe.getByText("3 / 8")).toBeVisible();
+  await expect(safe.getByText("Image 3 of 8")).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(safe.getByText("4 / 8")).toBeVisible();
+  await expect(safe.getByText("Image 4 of 8")).toBeVisible();
   await safe
     .getByRole("button", { name: "The working prototype at our demonstration" })
     .click();
   await safe.getByRole("button", { name: "Previous image" }).click();
-  await expect(safe.getByText("8 / 8")).toBeVisible();
+  await expect(safe.getByText("Video 8 of 8")).toBeVisible();
   await safe.getByRole("button", { name: "Next image" }).click();
-  await expect(safe.getByText("1 / 8")).toBeVisible();
+  await expect(safe.getByText("Image 1 of 8")).toBeVisible();
 });
 test("resume download, reduced motion and contact work", async ({
   page,
@@ -112,7 +112,9 @@ test("resume download, reduced motion and contact work", async ({
     page.getByRole("button", { name: "Motion off" }),
   ).toHaveAttribute("aria-pressed", "false");
   const file = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Resume", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Download resume", exact: true })
+    .click();
   expect((await file).suggestedFilename()).toBe("Clark-Ardiente-Resume.pdf");
   const pdf = await page.request.get("/Clark-Ardiente-Resume.pdf");
   expect((await pdf.body()).toString("ascii", 0, 5)).toBe("%PDF-");
@@ -198,7 +200,9 @@ test("galleries and studies still work without Canvas support", async ({
   await page.goto("/#projects");
   const project = page.getByRole("article", { name: "AeroDrop" });
   await project.getByRole("button", { name: "Next image" }).click();
-  await expect(project.getByText("2 / 4")).toBeVisible({ timeout: 1400 });
+  await expect(project.getByText("Image 2 of 4")).toBeVisible({
+    timeout: 1400,
+  });
   await project.getByRole("button", { name: "Read case study" }).click();
   await expect(page.getByRole("dialog", { name: "AeroDrop" })).toBeVisible();
 });
@@ -218,5 +222,5 @@ test("mobile transcript stays in place and keeps native navigation keys", async 
   expect((await toggle.boundingBox())!.y).toBeCloseTo(top, 0);
   await page.keyboard.press("End");
   await expect(toggle).toBeFocused();
-  await expect(gallery.getByText("1 / 4")).toBeVisible();
+  await expect(gallery.getByText("Image 1 of 4")).toBeVisible();
 });

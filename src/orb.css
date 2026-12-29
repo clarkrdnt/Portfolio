@@ -1,31 +1,49 @@
-.ask-orb {
+.chat-slot {
   position: fixed;
-  z-index: 5;
-  right: max(16px, 1.5vw);
+  z-index: 6;
+  right: max(env(safe-area-inset-right), clamp(8px, calc(3.25vw - 26px), 30px));
   bottom: max(18px, env(safe-area-inset-bottom));
+  --orb-size: clamp(44px, 5vw, 56px);
+  width: var(--orb-size);
+  height: var(--orb-size);
+}
+.ask-orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.ask-orb svg {
+  position: absolute;
+  right: -1px;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  fill: var(--blue);
+  color: var(--base);
+  stroke-width: 2px;
+}
+.ask-orb {
   display: flex;
   align-items: center;
-  border-radius: 40px;
+
   background: #080d20f5;
-  border: 1px solid #a3c1ff66;
+  border: 1px solid #89a9ed;
   box-shadow:
-    0 6px 28px #0009,
+    0 4px 14px #0005,
     0 0 24px #4884ff24;
-  padding: 3px;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   transition:
     transform 0.2s var(--ease),
     border-color 0.2s;
 }
-.ask-orb b {
-  font:
-    650 14px Manrope,
-    sans-serif;
-  padding: 0 15px 0 4px;
-}
 .ask-orb span {
   position: relative;
-  width: 50px;
-  height: 50px;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -74,41 +92,42 @@ html:not(.paused) .ask-orb span:after {
   border-color: var(--blue);
 }
 html:not(.paused) .ask-orb:hover {
-  transform: translateY(-3px);
+  box-shadow: 0 0 18px #4884ff50;
 }
 .ask-orb:active {
-  scale: 0.97;
+  border-color: var(--ink);
 }
 .ask-orb[aria-busy] {
   cursor: progress;
 }
-.near-home b {
-  display: none;
-}
 @media (min-width: 761px) {
-  .dock .playback {
-    margin-right: max(0px, calc(88px - 6.5vw));
+  header .bar {
+    grid-template-columns: auto 1fr auto;
+    column-gap: clamp(16px, 2vw, 36px);
   }
-  .near-home {
-    right: 9px;
-    padding: 1px;
+  header #nav {
+    justify-self: center;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  header .bar {
+    width: 94%;
+  }
+  header .header-tools {
+    gap: 4px;
+  }
+  header #nav {
+    gap: 16px;
   }
 }
 @media (max-width: 760px) {
   header .bar {
-    grid-template-columns: 1fr auto auto auto;
-    gap: 6px;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
   }
-  .bar .ask-orb {
-    position: static;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-  }
-  header .bar .ask-orb span {
-    width: 44px;
-    height: 44px;
+  .chat-slot {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 370px) {
@@ -127,26 +146,4 @@ html:not(.paused) .ask-orb:hover {
 }
 html:has(dialog[open], #nav.open) .ask-orb {
   visibility: hidden;
-}
-body .return-top {
-  bottom: calc(87px + env(safe-area-inset-bottom));
-  right: calc(max(16px, 1.5vw) + 6px);
-}
-@media (max-width: 960px), (max-height: 600px) {
-  .ask-orb b {
-    display: none;
-  }
-  .ask-orb {
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 1px;
-  }
-  .ask-orb span {
-    width: 46px;
-    height: 46px;
-  }
-  body .return-top {
-    bottom: calc(68px + env(safe-area-inset-bottom));
-    right: 16px;
-  }
 }

@@ -146,6 +146,9 @@
   --muted: #425573;
   --line: #243f7c38;
   --panel: #fcfdff;
+  --control-edge: #6278a4;
+  --control-surface: #fbfdfffa;
+  --action-ink: #1d4197;
   --tint: #335ace16;
   scrollbar-color: #6679a4 var(--base);
 }
@@ -169,8 +172,8 @@
   & .social img {
     filter: none;
   }
-  & header.solid,
-  & header:has(.menu[aria-expanded="true"]) {
+  & header.solid::before,
+  & header:has(.menu[aria-expanded="true"])::before {
     background: #f8fafff2;
     box-shadow: 0 1px #17295a1a;
   }
@@ -194,11 +197,12 @@
     box-shadow: none;
   }
   & .motion svg {
-    border-color: #53658899;
+    border-color: var(--control-edge);
   }
   & .button {
-    background: #ffffff82;
-    border-color: #42568775;
+    background: var(--control-surface);
+    border-color: var(--control-edge);
+    box-shadow: 0 3px 10px #142e6612;
     color: var(--ink);
   }
   & .button:hover {
@@ -348,7 +352,6 @@
   & .project-index a,
   & .caption span:last-child,
   & .highlights strong,
-  & .invitation span,
   & .mobile-number,
   & .site-footer .brand {
     color: var(--ink);
@@ -400,6 +403,9 @@
     color: var(--ink);
     border-color: var(--line);
   }
+  & :is(.return-top, .copy-contact, .to-home) {
+    border-color: var(--control-edge);
+  }
   & .reader button:hover,
   & .reader .case-nav button:is(:active, :focus-visible),
   & .return-top:hover,
@@ -446,7 +452,7 @@
   @media (min-width: 761px) {
     & .ask-orb {
       background: var(--panel);
-      border-color: var(--line);
+      border-color: var(--control-edge);
       box-shadow: 0 6px 24px #17357521;
     }
   }
@@ -519,8 +525,8 @@
     }
     & .choices button,
     & .follow button {
-      background: #ffffffa6;
-      border-color: var(--line);
+      background: var(--control-surface);
+      border-color: var(--control-edge);
     }
     & button:hover,
     & button[aria-pressed="true"],
@@ -535,7 +541,7 @@
     }
     & form {
       background: white;
-      border-color: #536c9b80;
+      border-color: var(--control-edge);
     }
     & form:focus-within {
       border-color: var(--blue);

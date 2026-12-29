@@ -1,3 +1,4 @@
+import { letterSignals } from "../src/morse.ts";
 export type OrbitSettings = {
   ORBIT_CODE?: string;
   ORBIT_LETTER?: string;
@@ -5,10 +6,7 @@ export type OrbitSettings = {
 };
 
 // Only share facts suitable for anyone who knows the Easter egg.
-const letterSignals =
-  ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..".split(
-    " ",
-  );
+
 export function unlock(
   body: unknown,
   config: OrbitSettings,
@@ -64,18 +62,20 @@ export function unlock(
       if (typeof body.key !== "string" || !body.key || body.key.length > 4)
         return deny(400);
       if (!config.ORBIT_LETTER || !facts.morse) return deny(503);
-      const { initial, letter } = JSON.parse(config.ORBIT_LETTER);
+      const { initial, letter, postscript } = JSON.parse(config.ORBIT_LETTER);
       if (
         typeof initial !== "string" ||
         !/^[A-Z]$/.test(initial) ||
         letterSignals[initial.charCodeAt(0) - 65] !== facts.morse ||
         typeof letter !== "string" ||
         !letter.trim() ||
-        letter.length > 8000
+        letter.length > 8000 ||
+        (postscript !== undefined &&
+          (typeof postscript !== "string" || postscript.length > 360))
       )
         return deny(503);
       if (body.key !== initial && body.key !== facts.morse) return deny(403);
-      return Response.json({ letter }, { headers });
+      return Response.json({ letter, postscript }, { headers });
     }
     return Response.json(facts, { headers });
   } catch {

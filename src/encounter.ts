@@ -379,7 +379,7 @@ export function setupEncounter(canvas: HTMLCanvasElement) {
       if (data.hint && data.morse && !constellation) {
         const { setupConstellation } = await import("./constellation");
         if (pending !== request) return;
-        constellation = setupConstellation(room, clue, space, music.chime);
+        constellation = setupConstellation(room, clue, space, music);
       }
       facts = data;
       music.unlock();

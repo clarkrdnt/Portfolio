@@ -1,0 +1,762 @@
+@font-face {
+  font-family: Allura;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/allura/files/allura-latin-400-normal.woff2")
+    format("woff2");
+}
+.star-mail .envelope {
+  overflow: visible;
+  rotate: -4deg;
+  transform: perspective(650px) rotateY(var(--tilt, 0deg));
+  transition: transform 0.28s ease-out;
+}
+.star-mail .wax {
+  filter: drop-shadow(1px 3px 2px #451b1566);
+}
+.star-mail .mail-flap {
+  transform-origin: 200px 14px;
+}
+.star-mail .mail-insert {
+  transform-origin: center;
+}
+.star-mail[inert] {
+  pointer-events: none;
+}
+.paper-fx {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: #fff0ac;
+  height: 4px;
+  width: 4px;
+  z-index: 2;
+  box-shadow: 0 0 8px 2px #ffa254;
+}
+.paper-fx.rain-star {
+  z-index: 0;
+  transform-origin: center;
+}
+.rain-star::before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  bottom: 1px;
+  height: clamp(44px, 11vh, 140px);
+  rotate: 30deg;
+  transform-origin: center bottom;
+  background: linear-gradient(transparent, #ffdfa3);
+}
+.paper-fx.petal {
+  width: 11px;
+  height: 16px;
+  border-radius: 70% 30% 60% 15%;
+  background: linear-gradient(45deg, #b9566d, #ffb5ac 56%, #ffe5bc);
+  box-shadow: 0 1px 4px #8b383a55;
+}
+.paper-fx.petal.ivory {
+  background: linear-gradient(45deg, #e1ac5f, #fff5d4 50%, white);
+}
+.paper-fx.petal.blue {
+  width: 8px;
+  height: 11px;
+  background: linear-gradient(45deg, #535995, #aec5fc 70%, white);
+}
+.constellation:not(.reading) .fresh-ink {
+  color: #713827;
+}
+.starlight {
+  --ink-paper: #422818;
+  --wine: #78323a;
+  --edge: clamp(22px, 7vw, 93px);
+  z-index: 1;
+  isolation: isolate;
+  width: min(93%, 810px);
+  color: var(--ink-paper);
+  background:
+    url("./paper-grain.svg"),
+    linear-gradient(
+        177deg,
+        transparent 49.2%,
+        #7a481710 49.85%,
+        #fffdfa62 50.1%,
+        transparent 51.2%
+      )
+      0 0 / 100% 70vh,
+    radial-gradient(ellipse at 10% 90%, #e0a55c28, transparent 49%),
+    radial-gradient(ellipse at 86% 3%, #fffcec, transparent 50%),
+    #fff0cf;
+  background-attachment: scroll;
+  border: 1px solid #e1bd83;
+  border-radius: 3px 6px 3px 5px;
+  box-shadow:
+    inset 0 0 45px #a4692e52,
+    inset 0 0 0 8px #e9bc7426,
+    inset 0 0 0 9px #af6d2842,
+    0 30px 90px #000b,
+    0 0 60px #f59a4821;
+  scrollbar-color: #96674080 transparent;
+  padding-inline: var(--edge);
+  overflow-x: hidden;
+  clip-path: polygon(
+    0 0,
+    14% 0.35%,
+    26% 0,
+    46% 0.25%,
+    54% 0,
+    72% 0.3%,
+    87% 0,
+    100% 0.25%,
+    99.8% 25%,
+    100% 60%,
+    99.85% 81%,
+    100% 99.8%,
+    78% 100%,
+    65% 99.7%,
+    50% 100%,
+    16% 99.75%,
+    0 100%,
+    0.2% 60%,
+    0 27%
+  );
+}
+.starlight .letter-dawn {
+  color: #99622a;
+  width: min(52%, 240px);
+  margin-top: 8px;
+}
+.starlight .letter-dawn path:nth-child(2) {
+  filter: none;
+}
+.starlight div {
+  font:
+    clamp(17px, 2.15vmin, 20px)/1.68 Georgia,
+    "Times New Roman",
+    serif;
+  color: var(--ink-paper);
+  overflow-wrap: anywhere;
+}
+.starlight div:first-line {
+  font:
+    400 clamp(34px, 5vmin, 50px)/1.16 Allura,
+    "Segoe Script",
+    cursive;
+  color: var(--wine);
+}
+.starlight div[aria-hidden]::after {
+  background: var(--wine);
+  box-shadow: none;
+}
+.starlight .sign-off {
+  color: var(--wine);
+  overflow: visible;
+  min-height: 54px;
+}
+.encounter .starlight :is(.press-flower, .wish) {
+  padding: 0;
+  position: absolute;
+  pointer-events: auto;
+  background: none;
+  border: 0;
+  border-radius: 15%;
+  cursor: pointer;
+}
+.encounter .starlight :is(.press-flower, .wish, .ignite):focus-visible {
+  outline: 2px solid var(--wine);
+}
+.encounter .starlight .press-flower {
+  width: clamp(105px, 20%, 158px);
+  right: 4%;
+  top: 20px;
+  rotate: 10deg;
+}
+.starlight .press-flower svg,
+.sign-off .wish svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  transform: none;
+  filter: drop-shadow(1px 3px 1.6px #602a1429);
+}
+.starlight .press-flower svg {
+  transform-origin: 70% 65%;
+}
+.encounter .starlight .wish {
+  left: 0;
+  top: 0;
+  width: min(36%, 144px);
+}
+.wish svg > use:last-child {
+  filter: drop-shadow(0 0 3px #bb5f11);
+  stroke: #a9490e;
+  stroke-width: 1px;
+}
+.sign-off:not(.signed) .wish {
+  visibility: hidden;
+}
+.starlight .letter-heart {
+  color: #804c32;
+}
+.starlight .letter-heart svg {
+  background: radial-gradient(ellipse, #461a32, #21142b 38%, #160e25 75%);
+  mix-blend-mode: normal;
+  color: #ffefc9;
+  mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent 98%);
+}
+.starlight .letter-heart small {
+  background: #552731;
+  color: #fff2d8;
+}
+.starlight .ignite[aria-pressed="true"] small {
+  background: #f8ce8b;
+  color: #4d1925;
+  border-color: #965022;
+}
+.starlight .letter-heart figcaption span {
+  color: #913822;
+}
+.initial-stars {
+  opacity: 0;
+  filter: drop-shadow(0 0 8px #ffaf4d);
+}
+.wished .initial-stars {
+  opacity: 1;
+}
+.wished .heart-cloud {
+  filter: brightness(0.78) saturate(1.15);
+}
+.starlight .postscript {
+  margin: clamp(14px, 3vh, 30px) auto 6px;
+  max-width: 25em;
+  color: var(--wine);
+  text-align: center;
+  text-wrap: balance;
+  font:
+    400 clamp(26px, 3.6vmin, 38px)/1.15 Allura,
+    "Segoe Script",
+    cursive;
+}
+.encounter .constellation:has(.starlight:not([hidden])) .letter-controls {
+  max-width: 810px;
+  justify-content: center;
+}
+.encounter .letter-controls .plain-letter {
+  padding: 0;
+  line-height: 0;
+}
+.encounter .plain-letter[aria-pressed="true"] {
+  color: #371b1a;
+  background: #ffebcc;
+}
+.constellation.reading
+  :is(
+    .press-flower,
+    .letter-dawn,
+    .paper-fx,
+    .letter-heart,
+    .wish svg,
+    .flower-hint,
+    .shooting-star
+  ) {
+  display: none;
+}
+.constellation.reading .starlight {
+  background: #fff6df;
+  clip-path: none;
+  box-shadow: none;
+}
+.constellation.reading .sign-off svg {
+  opacity: 1 !important;
+}
+.constellation.reading .sign-off path {
+  animation: none !important;
+}
+
+@media (max-width: 480px) {
+  .starlight {
+    --edge: clamp(21px, 6.8vw, 31px);
+    padding-block: 22px;
+  }
+  .starlight .letter-dawn {
+    width: 39%;
+    margin: 10px 0 16px 6%;
+  }
+  .encounter .starlight .press-flower {
+    width: 27%;
+    top: 19px;
+    right: 4%;
+  }
+  .encounter .letter-controls button {
+    padding-inline: 9px;
+  }
+  .encounter .letter-controls {
+    gap: 5px;
+    inset-inline: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .encounter .letter-controls button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .letter-controls :is(.back, .read-more)::before,
+  .letter-controls .read-more::after {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .starlight {
+    --edge: 6%;
+    padding-block: 14px;
+  }
+  .encounter .starlight .press-flower {
+    width: 95px;
+    right: 4%;
+  }
+  .starlight .letter-dawn {
+    margin: 0 auto 4px;
+    width: 130px;
+  }
+  .starlight div:first-line {
+    font-size: 32px;
+  }
+  .starlight .sign-off {
+    float: none;
+    width: 100%;
+    margin: 0;
+    height: 52px;
+  }
+  .sign-off > svg {
+    height: 100%;
+    margin-right: 0 !important;
+  }
+  .encounter .starlight .wish {
+    width: 88px;
+  }
+  .starlight .letter-heart {
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused) .constellation:not(.sky-still) {
+    & .star-mail:not([inert]) .envelope {
+      animation: paper-float 6s ease-in-out infinite;
+    }
+    &.unfolding .star-mail[inert] .wax {
+      animation: wax-release 0.26s ease-out forwards;
+    }
+    &.unfolding .star-mail[inert] .mail-insert {
+      animation: paper-lift 0.81s 0.32s cubic-bezier(0.35, 0, 0.22, 1) forwards;
+    }
+    &.unfolding .star-mail[inert] .mail-flap {
+      animation: break-seal 0.45s 0.09s ease-in-out forwards;
+    }
+    &.unfolding .starlight .press-flower svg {
+      animation: paper-bloom 0.78s 1.38s cubic-bezier(0.16, 0.8, 0.24, 1)
+        backwards;
+    }
+    & .signing .wish {
+      animation: paper-bloom 0.65s 2.3s ease-out backwards;
+    }
+    & .signed .wish svg > use:last-child {
+      animation: wish-pulse 2.7s ease-in-out infinite;
+    }
+    & .revealing .initial-stars {
+      animation: initial-glow 6.5s ease both;
+    }
+    & .revealing .initial-stars text {
+      stroke-dasharray: 1720;
+      animation: initial-trace 1.4s 0.42s ease backwards;
+    }
+    & .revealing .postscript {
+      animation: paper-bloom 1.1s 1.4s ease-out backwards;
+    }
+  }
+}
+@keyframes paper-float {
+  50% {
+    translate: 0 -6px;
+    rotate: -2deg;
+  }
+}
+@keyframes wax-release {
+  to {
+    opacity: 0;
+    transform: translateY(15px) rotate(20deg) scale(0.45);
+  }
+}
+@keyframes paper-lift {
+  to {
+    transform: translateY(-143px) scale(1.04);
+  }
+}
+@keyframes paper-bloom {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.86);
+  }
+}
+@keyframes wish-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes initial-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  72% {
+    opacity: 1;
+  }
+}
+@keyframes initial-trace {
+  from {
+    stroke-dashoffset: 1720;
+  }
+}
+
+.constellation.reading .starlight div:first-line {
+  font:
+    italic 1.36em Georgia,
+    serif;
+}
+.constellation.reading .starlight {
+  padding-top: 32px;
+}
+.constellation.reading .starlight div {
+  color: #281c13;
+}
+.constellation .starlight .wish svg {
+  flex: none;
+  height: auto;
+}
+.constellation .star-mail {
+  text-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-mail .envelope {
+    transition: none;
+  }
+}
+@media (max-width: 370px) {
+  .encounter .letter-controls button {
+    padding-inline: 4px;
+  }
+  .encounter .constellation .letter-controls {
+    gap: 3px;
+  }
+}
+
+.starlight:focus-visible {
+  outline: 2px solid #6b392acc;
+  outline-offset: -8px;
+}
+.initial-stars {
+  font:
+    320px Georgia,
+    serif;
+  stroke-width: 3px;
+}
+.initial-stars use[href="#star-letter"] {
+  stroke-width: 12px;
+}
+.constellation .margin-bloom {
+  display: none;
+}
+.constellation:is(
+    [data-moment="flowers"],
+    [data-moment="dusk"],
+    [data-moment="afterglow"]
+  ):not(.reading)
+  .margin-bloom {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  bottom: calc(var(--paper-base) + 4px);
+  right: calc(50% - min(47vw, 435px));
+  width: clamp(43px, 6.5vw, 100px);
+  height: auto;
+  rotate: -18deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused) .constellation:not(.sky-still) .margin-bloom {
+    animation: paper-bloom 1.5s ease-out backwards;
+  }
+}
+@media (max-width: 940px) {
+  .constellation:is(
+      [data-moment="flowers"],
+      [data-moment="dusk"],
+      [data-moment="afterglow"]
+    ):not(.reading)
+    .margin-bloom {
+    right: -2px;
+    width: 33px;
+    bottom: 94px;
+  }
+}
+@media (max-height: 500px) {
+  .constellation .margin-bloom {
+    visibility: hidden;
+  }
+}
+
+.starlight.unaddressed div:first-line {
+  font: inherit;
+  color: inherit;
+}
+.starlight.unaddressed div {
+  padding-top: clamp(14px, 4vh, 46px);
+}
+.starlight.unaddressed .letter-dawn {
+  margin-bottom: 8px;
+}
+.starlight .verse {
+  font-style: italic;
+  color: var(--wine);
+}
+.starlight .sign-off:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  margin-bottom: 18px;
+}
+.starlight .sign-off > svg {
+  min-width: 0;
+  height: auto;
+}
+.encounter .starlight .sign-off .wish {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 94px;
+  height: auto;
+  flex-shrink: 0;
+}
+.wish .flower-hint {
+  display: block;
+  font:
+    600 12px/1.3 Georgia,
+    serif;
+  font-style: italic;
+  white-space: nowrap;
+  color: var(--wine);
+  position: static;
+  text-shadow: none;
+}
+.plain-ending {
+  display: none;
+}
+.reading .plain-ending {
+  display: block;
+  color: var(--wine);
+  text-decoration: underline;
+  font:
+    600 14px Georgia,
+    serif;
+}
+.reading .wished .plain-ending {
+  visibility: hidden;
+}
+.wished .flower-hint {
+  visibility: hidden;
+}
+@media (max-width: 480px) {
+  .starlight.unaddressed div {
+    padding-top: 35px;
+  }
+}
+@media (max-height: 500px) {
+  .starlight.unaddressed div {
+    padding-top: 43px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused)
+    .constellation.unfolding
+    .star-mail[inert]
+    :is(span, small) {
+    opacity: 0;
+  }
+  .constellation.returning .star-mail[inert] {
+    animation: homeward 1.45s both;
+  }
+  .returning .star-mail :is(span, small),
+  .returning .star-mail::before {
+    visibility: hidden;
+  }
+  .returning .mail-insert {
+    animation: paper-lift 0.58s 0.18s ease-in reverse both;
+  }
+  .returning .mail-flap {
+    animation: break-seal 0.36s 0.62s ease reverse both;
+  }
+  .unfolding .outer-flap {
+    visibility: hidden;
+    transition: visibility 0s 0.34s;
+  }
+  .returning .outer-flap {
+    animation:
+      break-seal 0.36s 0.62s ease reverse both,
+      show-face 0.01s 0.8s backwards;
+  }
+  .returning .wax {
+    animation: paper-bloom 0.25s 0.84s ease-out backwards;
+  }
+  .returning .letter-sky {
+    animation: sky-open 1s reverse forwards;
+  }
+  html:not(.paused) .constellation .falling i {
+    animation: drifting-down 17s linear infinite;
+  }
+}
+@keyframes show-face {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+@keyframes homeward {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translateY(14%) scale(0.75);
+  }
+  39%,
+  63% {
+    opacity: 1;
+    transform: translateY(7%) scale(0.8);
+  }
+  90% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--home-x), var(--home-y)) rotate(23deg)
+      scale(0.035);
+  }
+}
+.falling i {
+  position: absolute;
+  top: -20px;
+  left: 5%;
+  width: 9px;
+  height: 14px;
+  border-radius: 95% 15% 90% 8%;
+  background: linear-gradient(45deg, #d78985, #ffcfb2);
+  opacity: 0;
+}
+.falling i:nth-child(even) {
+  left: 93%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe7b0;
+  box-shadow: 0 0 9px 2px #ffc574;
+}
+.falling i:nth-child(3) {
+  left: 96%;
+}
+.falling i:nth-child(4) {
+  left: 8%;
+}
+.constellation:is(.sky-still, .reading, .away) .falling {
+  visibility: hidden;
+}
+@keyframes drifting-down {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14%,
+  78% {
+    opacity: 0.76;
+  }
+  45% {
+    transform: translate(-2vw, 47dvh) rotate(154deg);
+  }
+  100% {
+    transform: translate(2vw, 110dvh) rotate(375deg);
+    opacity: 0;
+  }
+}
+
+/* Move the flowers independently of the controls and their labels. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.paused) .constellation {
+    & .flower-head,
+    & .envelope-sprig,
+    & .margin-bloom > use,
+    & .press-flower svg > use {
+      transform-box: fill-box;
+      transform-origin: 50% 68%;
+      animation: bloom-breathe 6s ease-in-out infinite;
+    }
+    & .envelope-sprig {
+      animation-duration: 8s;
+      animation-delay: -2s;
+    }
+    & .margin-bloom > use {
+      animation-delay: -3s;
+      animation-duration: 9s;
+    }
+    & .press-flower svg > use {
+      animation-duration: 7s;
+    }
+    & .wish use:is([href="#fern"], [href="#breath"]) {
+      /* Both stems meet at the SVG origin. */
+      animation: leaf-sway 5s ease-in-out infinite alternate;
+    }
+    & .wish use[href="#breath"] {
+      animation-delay: -4s;
+    }
+    & .wish:is(:hover, :focus-visible) .flower-head,
+    & .press-flower:is(:hover, :focus-visible) svg > use {
+      scale: 1.06;
+    }
+    & .flower-head,
+    & .press-flower svg > use {
+      transition: scale 0.4s ease-out;
+    }
+  }
+  .constellation:is(.sky-still, .reading, .away)
+    :is(
+      .flower-head,
+      .envelope-sprig,
+      .margin-bloom > use,
+      .press-flower svg > use
+    ) {
+    animation-play-state: paused !important;
+    transition: none !important;
+    scale: none !important;
+  }
+}
+@keyframes bloom-breathe {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(0.95);
+  }
+  48% {
+    transform: rotate(3deg) scale(1.04);
+  }
+  72% {
+    transform: rotate(1deg) scale(1.01);
+  }
+}
+@keyframes leaf-sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}

@@ -1,0 +1,44 @@
+.reader-heading form,
+.reader-heading .study-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.study-copy span {
+  display: none;
+}
+@media (min-width: 500px) {
+  .reader-heading .study-copy {
+    width: auto;
+    padding-inline: 14px;
+    border-radius: 24px;
+    font-size: var(--label-size);
+    font-weight: 700;
+  }
+  .study-copy span {
+    display: inline;
+  }
+}
+@media (max-width: 360px) {
+  .reader .reader-heading h2 {
+    font-size: 23px;
+  }
+}
+.study-feedback:not(:empty) {
+  padding: 8px var(--inset);
+  color: var(--blue);
+  font-size: var(--label-size);
+  border-bottom: 1px solid var(--line);
+}
+.study-feedback input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  margin-block: 8px;
+}

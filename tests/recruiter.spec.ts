@@ -15,8 +15,14 @@ test("home shortcuts download the resume and copy the contact address", async ({
   await page.goto("/#home");
   const home = page.locator("#home");
   const download = page.waitForEvent("download");
-  await page.getByRole("banner").getByRole("link", { name: "Resume" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Download resume" })
+    .click();
   await expectPdf(await download, "Clark-Ardiente-Resume.pdf");
+  await expect(page.locator(".download-feedback")).toHaveText(
+    "Résumé download requested",
+  );
   await home.getByRole("button", { name: "Copy email" }).click();
   await expect(home.getByText("Email copied")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -160,6 +166,7 @@ test("mobile stars and disk continue after the intro and respect the pause contr
 });
 
 for (const [project, seconds, source] of [
+  ["AeroDrop", 41, "change_password_case_025_test.dart"],
   ["SafeDegrees", 44, "esp32_temp_alarm.ino#L460"],
   ["SynithAI", 42, "6132b6085106b4c5c6c226c00a7d8291d32333d7"],
 ] as const) {

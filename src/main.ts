@@ -1,8 +1,10 @@
+import { setupProfile } from "./profile";
 import { setupTheme } from "./theme";
 import { setupEncounter } from "./encounter";
 import { startJourney } from "./journey";
 import "./orb.css";
 
+import { setupSceneControls } from "./scene-controls";
 import { setupOpening } from "./opening";
 import { connectReader, setupEffects, startBackground } from "./effects";
 import { startDisk } from "./disk";
@@ -13,6 +15,7 @@ import {
   ArrowDown,
   ArrowRight,
   RotateCcw,
+  SlidersHorizontal,
   Maximize2,
   ZoomIn,
   ZoomOut,
@@ -28,6 +31,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Mail,
+  MessageCircle,
   Phone,
   Menu,
   Moon,
@@ -45,6 +49,7 @@ createIcons({
     ArrowDown,
     ArrowRight,
     RotateCcw,
+    SlidersHorizontal,
     Maximize2,
     ZoomIn,
     ZoomOut,
@@ -60,6 +65,7 @@ createIcons({
     ChevronLeft,
     ChevronRight,
     Mail,
+    MessageCircle,
     Phone,
     Menu,
     Moon,
@@ -87,7 +93,7 @@ launch.onclick = async () => {
       dialog.addEventListener("close", () => syncDisk(), { once: true });
     }
   } catch {
-    launch.querySelector("b")!.textContent = "Retry chat";
+    launch.title = "Retry chat";
     launch.setAttribute("aria-label", "Retry chat");
   } finally {
     launch.removeAttribute("aria-busy");
@@ -96,11 +102,6 @@ launch.onclick = async () => {
 const menu = document.querySelector<HTMLButtonElement>(".menu")!;
 const narrow = matchMedia("(max-width: 760px)");
 setupTheme(nav, narrow);
-function placeOrb() {
-  const resume = document.querySelector(".bar .resume")!;
-  if (narrow.matches) resume.before(launch);
-  else returnTop.after(launch);
-}
 function toggleMenu(open: boolean) {
   nav.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
@@ -120,6 +121,84 @@ document.addEventListener("keydown", (e) => {
     menu.focus();
   }
 });
+const jump = document.querySelector<HTMLDialogElement>("#jump")!;
+function showJump() {
+  if (nav.classList.contains("open")) {
+    toggleMenu(false);
+    menu.focus({ preventScroll: true });
+  }
+  jump.showModal();
+}
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+  ".jump-trigger",
+))
+  button.onclick = showJump;
+const profile = document.querySelector<HTMLDialogElement>("#profile")!;
+setupProfile(profile);
+for (const panel of [profile, jump]) {
+  for (const link of panel.querySelectorAll<HTMLAnchorElement>(
+    'a[href^="#"]',
+  )) {
+    link.onclick = (event) => {
+      if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)
+        return;
+      if (!panel.open) link.closest<HTMLElement>("[popover]")?.hidePopover();
+      else panel.close();
+      const target = document.getElementById(link.hash.slice(1))!;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    };
+  }
+}
+document.addEventListener("keydown", (e) => {
+  if (
+    e.defaultPrevented ||
+    e.repeat ||
+    e.isComposing ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    (e.target instanceof Element &&
+      e.target.closest("input,textarea,select,[contenteditable]"))
+  )
+    return;
+  if (jump.open && !e.altKey && /^[1-8]$/.test(e.key)) {
+    e.preventDefault();
+    jump.querySelectorAll("a")[Number(e.key) - 1].click();
+  } else if (
+    e.altKey &&
+    e.code === "KeyJ" &&
+    !document.querySelector("dialog:modal")
+  ) {
+    e.preventDefault();
+    showJump();
+  }
+});
+
+const downloadFeedback =
+  document.querySelector<HTMLElement>(".download-feedback")!;
+let downloadTimer: number;
+document.addEventListener("click", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey ||
+    !(event.target instanceof Element)
+  )
+    return;
+  const link = event.target.closest<HTMLAnchorElement>("a[download]");
+  if (!link) return;
+  const file = link.pathname.endsWith("-Resume.pdf") ? "Résumé" : "PDF";
+  downloadFeedback.textContent = file + " download requested";
+  clearTimeout(downloadTimer);
+  downloadTimer = window.setTimeout(
+    () => (downloadFeedback.textContent = ""),
+    2300,
+  );
+});
+
 const header = document.querySelector("header")!;
 document.addEventListener("focusin", (event) => {
   if (!header.contains(event.target as Node) && nav.classList.contains("open"))
@@ -128,11 +207,6 @@ document.addEventListener("focusin", (event) => {
 matchMedia("(max-width: 760px)").onchange = () => toggleMenu(false);
 const links = Array.from(nav.querySelectorAll("a"));
 const returnTop = document.querySelector<HTMLElement>(".return-top")!;
-placeOrb();
-narrow.addEventListener("change", placeOrb);
-new IntersectionObserver(([entry]) =>
-  launch.classList.toggle("near-home", entry.isIntersecting),
-).observe(document.querySelector("#home")!);
 function updateNavigation() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   const end = scrollY >= distance - 2;
@@ -190,7 +264,12 @@ const email = document.querySelector<HTMLAnchorElement>(
 const heroCopy = document.querySelector<HTMLButtonElement>(".copy-hero")!;
 const label = heroCopy.querySelector("span")!;
 let resetTimer: number;
+function clearSelectionHint() {
+  if (getSelection()?.containsNode(email, true)) return;
+  resetCopyFeedback();
+}
 function resetCopyFeedback() {
+  document.removeEventListener("selectionchange", clearSelectionHint);
   label.textContent = "Copy email";
   feedback.textContent = "";
   copy.classList.remove("copied");
@@ -205,6 +284,7 @@ heroCopy.onclick = copy.onclick = async (event) => {
     (quick ? heroCopy : copy).classList.add("copied");
     if (quick) label.textContent = "Email copied";
     else feedback.textContent = "Email copied";
+    resetTimer = window.setTimeout(resetCopyFeedback, 2600);
   } catch {
     const range = document.createRange();
     if (quick) {
@@ -216,12 +296,13 @@ heroCopy.onclick = copy.onclick = async (event) => {
     selection?.removeAllRanges();
     selection?.addRange(range);
     feedback.textContent = "Email selected. Copy it from your browser menu.";
+    document.addEventListener("selectionchange", clearSelectionHint);
   }
-  resetTimer = window.setTimeout(resetCopyFeedback, 2600);
 };
 
 const galaxy = document.querySelector<HTMLCanvasElement>(".galaxy canvas")!;
 setupOpening();
+setupSceneControls();
 document.documentElement.classList.remove("booting");
 const opening = document.querySelector<HTMLDialogElement>(".merger");
 let syncBackground = () => {};

@@ -54,7 +54,7 @@ box.innerHTML = `
  <form><input aria-label="Ask about Clark" autocomplete="off" placeholder="Ask about Clark…" maxlength="320" required><button class="send" aria-label="Send question" disabled></button></form>
  <div class="foot"><span>Answers from Clark’s portfolio</span><button class="reset" hidden>Clear chat</button></div>
  </div>`;
-document.body.append(box);
+document.querySelector(".chat-slot")!.append(box);
 const get = <T extends HTMLElement = HTMLElement>(s: string) =>
   box.querySelector<T>(s)!;
 const field = get<HTMLInputElement>("input"),
@@ -92,7 +92,13 @@ function suggest(target: HTMLElement, ids: (keyof typeof questions)[]) {
     }),
   );
 }
-watchSection(box, (ids) => suggest(get(".choices"), ids));
+let sectionChoices: (keyof typeof questions)[] = [];
+watchSection(box, (ids) => {
+  sectionChoices = ids;
+  suggest(get(".choices"), ids);
+  if (followUp.childElementCount)
+    suggest(followUp, nextTopics(lastAnswer, ids));
+});
 const minimize = get<HTMLButtonElement>(".minimize");
 minimize.append(icon(Minus));
 positionPanel(box, minimize);
@@ -228,22 +234,22 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stop();
 });
 
-const actions: Record<Target, [string, string]> = {
+const actions: Record<Target, [string, string, string?]> = {
   about: ["About Clark", "#about"],
   skills: ["View skills", "#skills"],
   projects: ["View projects", "#projects"],
   contact: ["Contact Clark", "#contact"],
   resume: ["Download résumé", "Clark-Ardiente-Resume.pdf"],
   qa: ["QA report", "Clark-Ardiente-QA.pdf"],
-  aero: ["AeroDrop case study", "#aero"],
-  safe: ["SafeDegrees case study", "#safe"],
-  synith: ["SynithAI case study", "#synith"],
+  aero: ["AeroDrop case study", "#aero", "CASE-025 test on GitHub"],
+  safe: ["SafeDegrees case study", "#safe", "Device discovery on GitHub"],
+  synith: ["SynithAI case study", "#synith", "Audio streaming fix on GitHub"],
 };
 function links(target: Target) {
   const row = document.createElement("div");
   row.className = "actions";
-  const [label, path] = actions[target];
-  if (target === "aero" || target === "safe" || target === "synith") {
+  const [label, path, evidence] = actions[target];
+  if (evidence) {
     const visit = (selector: string) => {
       if (selector === ".watch") {
         stop();
@@ -268,6 +274,17 @@ function links(target: Target) {
       button(label, () => visit(".study")),
       button("Watch video", () => visit(".watch")),
     );
+    const source = document.querySelector<HTMLAnchorElement>(
+      path + " .case-proof",
+    );
+    if (source?.href.startsWith("https://github.com/")) {
+      const link = document.createElement("a");
+      link.href = source.href;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.append(evidence, icon(ArrowUpRight));
+      row.append(link);
+    }
   } else {
     const a = document.createElement("a");
     a.append(label, icon(ArrowUpRight));
@@ -409,7 +426,7 @@ async function ask(q: string, preset?: Topic) {
       used.add(target);
     }
     if (last && index === topics.length - 1)
-      suggest(followUp, nextTopics(topics));
+      suggest(followUp, nextTopics(topics, sectionChoices));
     if (box.hasAttribute("data-mini")) followOnRestore = true;
     else if (follow) scroll();
     if (first && reply.offsetHeight > thread.clientHeight)
@@ -425,7 +442,8 @@ function cancel() {
     request = undefined;
     log.lastElementChild?.remove();
     updateControls("idle");
-    if (lastAnswer.length) suggest(followUp, nextTopics(lastAnswer));
+    if (lastAnswer.length)
+      suggest(followUp, nextTopics(lastAnswer, sectionChoices));
   }
   pending.textContent = "";
   delete box.dataset.thinking;

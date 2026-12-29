@@ -1,15 +1,35 @@
+import { addStudyLink } from "./study";
 import { populateSky } from "./celestial";
 const root = document.documentElement;
 const moving = () => !root.classList.contains("paused");
 const ease = getComputedStyle(root).getPropertyValue("--ease").trim();
 
+const triggers = new Map<string, HTMLButtonElement>();
 let openedBy: HTMLButtonElement;
+
+function syncReader() {
+  const current = document.querySelector<HTMLDialogElement>(".reader[open]");
+  const id = location.hash.slice(1);
+  if (current?.id === id) return;
+  current?.close();
+  const trigger = triggers.get(id);
+  if (!trigger) {
+    if (current) openedBy.focus({ preventScroll: true });
+    return;
+  }
+  openedBy = triggers.get(history.state?.studyOpener) ?? trigger;
+  for (const video of document.querySelectorAll("video")) video.pause();
+  const reader = document.getElementById(id) as HTMLDialogElement;
+  reader.showModal();
+  reader.querySelector(".reader-body")!.scrollTop = 0;
+}
 export function connectReader(
   button: HTMLButtonElement,
   dialog: HTMLDialogElement,
 ) {
   const article = button.closest("article")!;
-  const body = dialog.querySelector<HTMLElement>(".reader-body")!;
+  triggers.set(dialog.id, button);
+  addStudyLink(dialog);
   let closing = false;
   const viewer = article.querySelector<HTMLElement>(".viewer")!;
   let transition: ViewTransition | undefined;
@@ -42,28 +62,23 @@ export function connectReader(
     "[data-case]",
   )) {
     link.onclick = () => {
-      const next = document.getElementById(
-        link.dataset.case + "-study",
-      ) as HTMLDialogElement;
       transition?.skipTransition();
-      dialog.close();
-      next.showModal();
-      next.querySelector(".reader-body")!.scrollTop = 0;
+      history.replaceState(
+        history.state,
+        "",
+        "#" + link.dataset.case + "-study",
+      );
+      syncReader();
     };
   }
   button.onclick = () => {
-    openedBy = button;
-    for (const video of document.querySelectorAll("video")) video.pause();
+    history.pushState({ studyOpener: dialog.id }, "", "#" + dialog.id);
     if (canMorph()) {
-      morph(viewer, dialog, () => {
-        dialog.showModal();
-        body.scrollTop = 0;
-      });
+      morph(viewer, dialog, syncReader);
       return;
     }
     const card = article.getBoundingClientRect();
-    dialog.showModal();
-    body.scrollTop = 0;
+    syncReader();
     const box = dialog.getBoundingClientRect();
     // Anchor the transition to the visible portion of the selected card.
     const y =
@@ -88,9 +103,18 @@ export function connectReader(
     if (closing) return;
     closing = true;
     const finish = () => {
-      dialog.close();
-      openedBy.focus({ preventScroll: true });
       closing = false;
+      if (!dialog.open) return;
+      if (history.state?.studyOpener) {
+        // Wait for hashchange before restoring focus. Fragment traversal can blur the trigger.
+        history.back();
+        return;
+      }
+      dialog.close();
+      const project = openedBy.closest("article")!;
+      history.replaceState(null, "", "#" + project.id);
+      openedBy.scrollIntoView({ block: "center", behavior: "instant" });
+      openedBy.focus({ preventScroll: true });
     };
     if (openedBy !== button) {
       finish();
@@ -132,6 +156,9 @@ export function connectReader(
 }
 
 export function setupEffects() {
+  syncReader();
+
+  window.addEventListener("hashchange", syncReader);
   let countFrame = 0;
   const counter = document.querySelector<HTMLElement>("[data-count]")!;
   const total = Number(counter.textContent);

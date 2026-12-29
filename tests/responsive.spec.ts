@@ -7,7 +7,9 @@ test("short landscape keeps navigation and chat choices in reach", async ({
   await page.goto("/#home");
   const menu = page.getByRole("button", { name: "Toggle navigation" });
   const reset = page.getByRole("button", { name: "Reset viewing angle" });
+  await page.getByRole("button", { name: "Scene controls" }).click();
   await expect(reset).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
   await expect(page.locator(".dock .motion")).toBeInViewport({ ratio: 1 });
   await menu.click();
   const nav = page.locator("#nav");

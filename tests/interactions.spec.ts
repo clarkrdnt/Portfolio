@@ -35,7 +35,7 @@ test("landscape gives the introduction room beside the disk", async ({
     timeout: 1500,
   });
   await expect(
-    page.getByText("Open for OJT · Software development & QA"),
+    page.getByText("Available for Internship (OJT) Software development & QA"),
   ).toBeInViewport();
 });
 test("gallery zoom works and returns focus", async ({ page }) => {
@@ -60,7 +60,7 @@ test("gallery zoom works and returns focus", async ({ page }) => {
   await expect(dialog.getByText("SafeDegrees concept artwork")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
-  await expect(gallery.getByText("2 / 8")).toBeVisible();
+  await expect(gallery.getByText("Image 2 of 8")).toBeVisible();
 });
 test("touch drag on the photo changes slides without accidentally zooming", async ({
   page,
@@ -96,7 +96,9 @@ test("touch drag on the photo changes slides without accidentally zooming", asyn
     type: "touchEnd",
     touchPoints: [],
   });
-  await expect(gallery.getByText("2 / 8")).toBeVisible({ timeout: 1500 });
+  await expect(gallery.getByText("Image 2 of 8")).toBeVisible({
+    timeout: 1500,
+  });
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 test("contact stars orbit only with motion enabled", async ({ page }) => {

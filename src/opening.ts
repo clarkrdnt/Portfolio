@@ -70,17 +70,16 @@ function playOpening(manual: boolean) {
   const ctx = context;
   const skip = document.createElement("button");
   skip.textContent = "Skip intro";
-  const bar = document.createElement("div");
-  bar.className = "bar wrap";
-  bar.setAttribute("aria-hidden", "true");
-  const brand = document.createElement("span");
-  brand.className = "brand";
-  brand.innerHTML = document.querySelector(".brand")!.innerHTML;
-  bar.append(brand);
-  overlay.append(canvas, bar, skip);
-  document.body.append(overlay);
+  overlay.append(canvas, skip);
+  document.body.prepend(overlay);
   if (manual) window.scrollTo({ top: 0, behavior: "instant" });
-  overlay.showModal();
+
+  // Keep the real header and skip link reachable above the animation.
+  const covered = document.querySelectorAll<HTMLElement>(
+    "body > :is(main, footer, .return-top):not([inert])",
+  );
+  for (const element of covered) element.inert = true;
+  overlay.show();
   try {
     sessionStorage.setItem("seen-merger", "1");
   } catch {
@@ -93,15 +92,49 @@ function playOpening(manual: boolean) {
     cancelAnimationFrame(frame);
     listeners.abort();
     sound.stop();
+    const restore = manual && overlay.contains(document.activeElement);
+    for (const element of covered) element.inert = false;
     overlay.close();
-    if (manual)
-      document
-        .querySelector<HTMLButtonElement>(".replay")
-        ?.focus({ preventScroll: true });
     overlay.remove();
+    if (restore) {
+      const replay = document.querySelector<HTMLButtonElement>(".replay")!;
+      const target = replay.offsetWidth
+        ? replay
+        : document.getElementById("scene-toggle");
+      target?.focus({ preventScroll: true });
+    }
   }
   skip.onclick = finish;
-  overlay.oncancel = finish;
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("header a, .skip")
+      )
+        finish();
+    },
+    options,
+  );
+  document
+    .getElementById("jump")
+    ?.addEventListener("beforetoggle", finish, options);
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.key === "Escape" &&
+        !(
+          event.target instanceof Element && event.target.closest(".unknown")
+        ) &&
+        !document.querySelector(
+          'header :is(.menu,.theme-toggle)[aria-expanded="true"]',
+        )
+      )
+        finish();
+    },
+    { ...options, capture: true },
+  );
   reduced.addEventListener("change", finish, options);
   window.addEventListener("hashchange", finish, options);
   window.addEventListener("pagehide", finish, options);

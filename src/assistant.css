@@ -1,5 +1,5 @@
 dialog.unknown {
-  --rim: #9abbff35;
+  --rim: var(--control-edge);
   position: fixed;
   z-index: 5;
   inset: auto max(16px, 1.5vw) max(16px, env(safe-area-inset-bottom)) auto;
@@ -242,7 +242,7 @@ html:has(#nav.open) dialog.unknown {
 .unknown form {
   display: flex;
   align-items: center;
-  border: 1px solid #99bfff55;
+  border: 1px solid var(--control-edge);
   background: #050a17;
   border-radius: 18px;
   padding: 6px 6px 6px 14px;
@@ -434,7 +434,7 @@ dialog.unknown {
 }
 .unknown .follow button {
   background: #839fff0d;
-  border: 1px solid #93abff33;
+  border: 1px solid var(--rim);
   border-radius: 24px;
   color: #ccdbff;
   font-size: 13px;
@@ -468,13 +468,12 @@ html:not(.paused) .unknown form {
   display: none;
 }
 dialog.unknown[data-mini] {
-  position: fixed;
-  inset: auto max(14px, env(safe-area-inset-right))
-    max(14px, env(safe-area-inset-bottom)) auto;
-  width: 64px;
-  height: 64px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  border: 1px solid #96baff87;
+  border: 1px solid var(--control-edge);
   box-shadow:
     0 0 24px #506bd044,
     0 5px 18px #0009;
@@ -486,7 +485,9 @@ dialog.unknown[data-mini] {
   display: none;
 }
 html .unknown[data-mini] .cosmos {
-  height: 62px;
+  height: 42px;
+  width: 42px;
+  border-radius: 50%;
   mask-image: none;
   transition: none;
 }

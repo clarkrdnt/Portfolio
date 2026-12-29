@@ -36,8 +36,6 @@ export const cues: Record<SpokenTopic, Cue[]> = {
     [3.38, "Flutter"],
     [6.26, "and Node.js"],
     [8.94, "for backend"],
-    [10.65, "His testing"],
-    [13.4, "Robot Framework"],
   ],
   aero: [
     [1.5, "he helped"],

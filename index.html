@@ -109,6 +109,15 @@
           <a href="#projects">Projects</a>
           <a href="#skills">Skills</a><a href="#about">About</a>
           <a href="#contact">Contact</a>
+          <button
+            type="button"
+            class="jump-trigger"
+            aria-haspopup="dialog"
+            aria-controls="jump"
+            aria-keyshortcuts="Alt+J"
+          >
+            <i data-lucide="panels-top-left"></i>Jump to<kbd>Alt J</kbd>
+          </button>
         </nav>
         <div class="header-tools">
           <button
@@ -147,8 +156,21 @@
               >System</label
             >
           </div>
+          <div class="chat-slot">
+            <button
+              class="ask-orb"
+              aria-label="Ask Clark’s AI, ???"
+              title="Ask ??? about Clark"
+              aria-haspopup="dialog"
+            >
+              <span aria-hidden="true"></span
+              ><i data-lucide="message-circle" aria-hidden="true"></i>
+            </button>
+          </div>
           <a
             class="button resume"
+            aria-label="Download resume"
+            title="Download resume PDF"
             href="%BASE_URL%Clark-Ardiente-Resume.pdf"
             download
             >Resume <i data-lucide="download"></i
@@ -182,45 +204,81 @@
               aria-description="Press five times to enter or leave the black hole."
               title="Scroll or drag for a 360° view"
             ></div>
-            <div class="angle-control">
-              <span id="angle-help">Drag or scroll to rotate 360°</span>
-              <label for="angle">Viewing angle</label>
-              <input
-                type="range"
-                id="angle"
-                aria-describedby="angle-help"
-                min="0"
-                max="360"
-                value="6"
-                aria-valuetext="6 degrees"
-              />
-              <span aria-hidden="true" class="degrees">6°</span>
+            <div id="scene-panel" role="group" aria-label="Scene controls">
+              <div class="angle-control">
+                <span id="angle-help">Drag or scroll to rotate 360°</span>
+                <label for="angle">Viewing angle</label>
+                <input
+                  type="range"
+                  id="angle"
+                  aria-describedby="angle-help"
+                  min="0"
+                  max="360"
+                  value="6"
+                  aria-valuetext="6 degrees"
+                />
+                <span aria-hidden="true" class="degrees">6°</span>
+                <button
+                  type="button"
+                  aria-label="Reset viewing angle"
+                  title="Reset viewing angle"
+                >
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
               <button
                 type="button"
-                aria-label="Reset viewing angle"
-                title="Reset viewing angle"
+                class="scene-close"
+                aria-label="Close scene controls"
+                popovertarget="scene-panel"
+                popovertargetaction="hide"
               >
-                <i data-lucide="rotate-ccw"></i>
+                <i data-lucide="x"></i>
               </button>
             </div>
+            <button
+              id="scene-toggle"
+              type="button"
+              popovertarget="scene-panel"
+              aria-controls="scene-panel"
+            >
+              <i data-lucide="sliders-horizontal"></i>Scene controls
+            </button>
           </div>
         </div>
         <div class="intro wrap">
           <div class="availability">
-            Open for OJT · Software development & QA
+            <span
+              ><strong>Available for Internship (OJT)</strong>
+              <span>Software development &amp; QA</span></span
+            >
           </div>
           <h1>
             I build software,<br />
             prototype hardware,<br />
             <em>and test both.</em>
           </h1>
-          <p>
-            I’m <strong>Lurinylle Clark B. Ardiente</strong>, a BSIT student in
-            Cebu.
-            <span
-              >My projects range from a campus drone delivery app to a device
-              that warns people about hot or cold water.</span
+          <p class="identity">
+            <button
+              class="portrait"
+              type="button"
+              aria-label="View profile photo"
+              aria-controls="photo"
+              aria-haspopup="dialog"
             >
+              <img src="/profile.webp" alt="" width="60" height="60" />
+              <i data-lucide="zoom-in"></i>
+            </button>
+            <button
+              class="profile-trigger"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="profile"
+            >
+              <strong>Lurinylle Clark B. Ardiente</strong>
+              <small>BSIT student · Cebu</small>
+              <b>View profile<i data-lucide="arrow-up-right"></i></b>
+            </button>
           </p>
           <div class="actions">
             <a class="button primary" href="#projects"
@@ -272,7 +330,18 @@
         aria-labelledby="projects-title"
       >
         <div class="project-index">
-          <h2 id="projects-title">Selected projects</h2>
+          <div class="project-heading">
+            <h2 id="projects-title">Selected projects</h2>
+            <button
+              type="button"
+              class="jump-trigger"
+              aria-haspopup="dialog"
+              aria-controls="jump"
+              aria-keyshortcuts="Alt+J"
+            >
+              <i data-lucide="panels-top-left"></i>Jump to<kbd>Alt J</kbd>
+            </button>
+          </div>
           <nav aria-label="Project index">
             <a href="#aero"><span>AeroDrop</span><small>Flutter & QA</small></a
             ><a href="#safe"
@@ -293,22 +362,21 @@
                 </p>
               </div>
               <div class="project-copy">
-                <p class="lead">Campus ordering and drone delivery.</p>
-                <p>
-                  Students use our Flutter app to order from campus shops,
-                  choose a drop zone, and track their delivery.
+                <p class="lead">
+                  Students order from campus shops, choose a drone drop zone and
+                  track delivery.
                 </p>
                 <ul class="highlights">
-                  <li>Built Flutter account features with the team.</li>
+                  <li>Helped build account features in the Flutter app.</li>
                   <li>
-                    Contributed to the team’s
-                    <strong
-                      ><span data-count>176</span> automated test cases</strong
-                    >
-                    across the mobile app and website.
+                    Contributed automated tests and took part in alpha and user
+                    acceptance testing.
                   </li>
-                  <li>Participated in alpha and user acceptance testing.</li>
                 </ul>
+                <p class="outcome">
+                  <b>Team result</b> <span data-count>176</span> automated tests
+                  across mobile and web, including 34 integration tests.
+                </p>
                 <a
                   class="case-proof"
                   href="https://github.com/Rzenz/AeroDrop/blob/80ec37819c58b974bbf51fd3eadea7577b528c2f/test/unit_testing/change_password_case_025_test.dart"
@@ -340,6 +408,11 @@
                     >GitHub<i data-lucide="arrow-up-right"></i
                   ></a>
                 </div>
+                <p class="demo-note">
+                  <button type="button" class="walkthrough">
+                    <i data-lucide="circle-play"></i>Watch 41s walkthrough
+                  </button>
+                </p>
               </div>
               <div class="media" role="group" aria-label="AeroDrop gallery">
                 <div class="viewer">
@@ -444,7 +517,7 @@
                 </div>
                 <div class="caption" aria-live="polite">
                   <span>Choosing a drop zone · Explainer still</span
-                  ><span>1 / 4</span>
+                  ><span>Image 1 of 4</span>
                 </div>
                 <div class="thumbs">
                   <button
@@ -518,20 +591,24 @@
                 </p>
               </div>
               <div class="project-copy">
-                <p class="lead">Spoken water temperature alerts.</p>
-                <p>
-                  Hear a warning before touching water that’s too hot or cold.
+                <p class="lead">
+                  Spoken alerts help people with reduced temperature sensitivity
+                  check water before touching it.
                 </p>
                 <ul class="highlights">
                   <li>
-                    Connected a waterproof sensor to an ESP32 and a Flutter app.
+                    Connected a waterproof temperature sensor to an ESP32 and a
+                    Flutter app.
                   </li>
                   <li>
-                    Added Bluetooth voice alerts and a
-                    <strong>cloud fallback</strong> when Wi-Fi discovery fails.
+                    Built Bluetooth audio alerts, an Android widget and PDF
+                    exports.
                   </li>
-                  <li>Built an Android widget and PDF exports.</li>
                 </ul>
+                <p class="outcome">
+                  <b>Result</b> The app falls back to the cloud when it can’t
+                  find the sensor on Wi-Fi.
+                </p>
                 <a
                   class="case-proof"
                   href="https://github.com/Rzenz/SafeDegrees/blob/bb6ca6dc8a255101d9d50b836a873a448cc6ab5c/firmware/esp32_temp_alarm/esp32_temp_alarm.ino#L460"
@@ -564,10 +641,10 @@
                   ></a>
                 </div>
                 <p class="demo-note">
-                  Demo slow to start?
                   <button type="button" class="walkthrough">
                     <i data-lucide="circle-play"></i>Watch 44s walkthrough
                   </button>
+                  <span>Plays here while the dashboard loads.</span>
                 </p>
               </div>
               <div class="media" role="group" aria-label="SafeDegrees gallery">
@@ -737,7 +814,7 @@
                 </div>
                 <div class="caption" aria-live="polite">
                   <span>The working prototype at our demonstration</span
-                  ><span>1 / 8</span>
+                  ><span>Image 1 of 8</span>
                 </div>
                 <div class="thumbs">
                   <button
@@ -854,19 +931,23 @@
                 </p>
               </div>
               <div class="project-copy">
-                <p class="lead">Music streaming and publishing.</p>
-                <p>
-                  Artists manage releases. Listeners search the catalog or
-                  discover music by mood.
+                <p class="lead">
+                  Artists publish tracks. Listeners find music by mood.
                 </p>
                 <ul class="highlights">
-                  <li>Connected the React player to an Express API.</li>
-                  <li>Helped build sign-in with Neon PostgreSQL.</li>
                   <li>
-                    Integrated <strong>Gemini recommendations</strong> and
-                    tested payments in Stripe’s sandbox.
+                    Connected the React player to Express and helped build
+                    sign-in.
+                  </li>
+                  <li>
+                    Added Gemini recommendations and tested payments in Stripe’s
+                    sandbox.
                   </li>
                 </ul>
+                <p class="outcome">
+                  <b>Result</b> Prevented duplicate server responses when audio
+                  or image transfers fail.
+                </p>
                 <a
                   class="case-proof"
                   href="https://github.com/VanquishVoid/SynithAI/commit/6132b6085106b4c5c6c226c00a7d8291d32333d7"
@@ -899,10 +980,10 @@
                   ></a>
                 </div>
                 <p class="demo-note">
-                  Demo slow to start?
                   <button type="button" class="walkthrough">
                     <i data-lucide="circle-play"></i>Watch 42s walkthrough
                   </button>
+                  <span>Plays here while the demo loads.</span>
                 </p>
               </div>
               <div class="media" role="group" aria-label="SynithAI gallery">
@@ -979,7 +1060,7 @@
                 </div>
                 <div class="caption" aria-live="polite">
                   <span>Desktop player and listening history</span
-                  ><span>1 / 3</span>
+                  ><span>Image 1 of 3</span>
                 </div>
                 <div class="thumbs">
                   <button
@@ -1059,7 +1140,6 @@
             <ul class="tools-list">
               <li>Robot Framework</li>
               <li>SeleniumLibrary</li>
-              <li>Playwright</li>
               <li>Integration testing</li>
               <li>Defect reporting</li>
               <li>User acceptance testing</li>
@@ -1131,13 +1211,21 @@
       <section id="about" class="wrap content" aria-labelledby="about-title">
         <div class="bio">
           <div class="bio-header">
-            <img
-              src="/profile.webp"
-              alt="Lurinylle Clark B. Ardiente"
-              width="120"
-              height="120"
-              loading="lazy"
-            />
+            <button
+              type="button"
+              class="portrait"
+              aria-label="View profile photo"
+              aria-controls="photo"
+              aria-haspopup="dialog"
+            >
+              <img
+                src="/profile.webp"
+                alt="Lurinylle Clark B. Ardiente"
+                width="120"
+                height="120"
+                loading="lazy"
+              /><i data-lucide="zoom-in"></i>
+            </button>
             <div>
               <h2 id="about-title">About me</h2>
               <p>Clark Ardiente · BSIT student</p>
@@ -1168,6 +1256,7 @@
             href="%BASE_URL%Clark-Ardiente-Resume.pdf"
             target="_blank"
             rel="noopener"
+            aria-label="View resume PDF"
             >View resume<i data-lucide="arrow-up-right"></i
           ></a>
         </div>
@@ -1246,12 +1335,8 @@
           <div class="availability">Open for OJT · Cebu, PH</div>
           <h2 id="contact-title">Let’s work <span>together.</span></h2>
           <p class="invitation">
-            I’m looking for an internship in software development or quality
-            assurance. I’d like to build features, test them, and learn from the
-            team.<span
-              >I’m available for on-site or hybrid work in Cebu and for remote
-              roles.</span
-            >
+            I’m looking for a software development or QA internship. I’m
+            available for on-site or hybrid work in Cebu and for remote roles.
           </p>
           <div class="email">
             <a href="mailto:krvlc.rdnt@gmail.com"
@@ -1287,7 +1372,7 @@
               href="%BASE_URL%Clark-Ardiente-Resume.pdf"
               target="_blank"
               rel="noopener"
-              >Resume PDF<i data-lucide="arrow-up-right"></i
+              >View resume PDF<i data-lucide="arrow-up-right"></i
             ></a>
           </div>
         </div>
@@ -1300,14 +1385,6 @@
       hidden
       ><i data-lucide="arrow-up"></i
     ></a>
-    <button
-      class="ask-orb"
-      aria-label="Ask Clark’s AI, ???"
-      title="Ask ??? about Clark"
-      aria-haspopup="dialog"
-    >
-      <span aria-hidden="true"></span><b>Ask Clark’s AI</b>
-    </button>
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="brand">
@@ -1320,7 +1397,7 @@
           <a
             href="%BASE_URL%Clark-Ardiente-Resume.pdf"
             download
-            aria-label="Resume PDF"
+            aria-label="Download resume PDF"
             >Resume <i data-lucide="download"></i
           ></a>
         </nav>
@@ -1333,6 +1410,110 @@
         </div>
       </div>
     </footer>
+    <div class="download-feedback" aria-live="polite" aria-atomic="true"></div>
+    <div
+      id="profile-preview"
+      class="quick-view"
+      role="region"
+      aria-label="Profile overview"
+      popover="auto"
+    ></div>
+    <dialog id="photo" closedby="any" aria-label="Profile photo">
+      <form method="dialog">
+        <button aria-label="Close photo"><i data-lucide="x"></i></button>
+      </form>
+      <img
+        src="/profile.webp"
+        alt="Lurinylle Clark B. Ardiente"
+        width="440"
+        height="440"
+      />
+    </dialog>
+    <dialog
+      id="profile"
+      class="quick-view"
+      closedby="any"
+      aria-labelledby="profile-title"
+    >
+      <form method="dialog">
+        <button aria-label="Close profile"><i data-lucide="x"></i></button>
+      </form>
+      <div class="profile-head">
+        <button
+          type="button"
+          class="portrait"
+          aria-label="View profile photo"
+          aria-controls="photo"
+          aria-haspopup="dialog"
+        >
+          <img src="/profile.webp" width="96" height="96" alt="" /><i
+            data-lucide="zoom-in"
+          ></i>
+        </button>
+        <div>
+          <div class="availability">Open for OJT</div>
+          <h2 id="profile-title">Lurinylle Clark B. Ardiente</h2>
+        </div>
+      </div>
+      <div class="profile-info">
+        <dl>
+          <div>
+            <dt>Education</dt>
+            <dd>BSIT · University of Cebu Lapu-Lapu and Mandaue</dd>
+          </div>
+          <div>
+            <dt>Core skills</dt>
+            <dd>Flutter, React, Node.js, ESP32 and test automation</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>Lapu-Lapu City, Cebu</dd>
+          </div>
+        </dl>
+        <div class="profile-actions">
+          <a href="#aero" class="button primary"
+            >Explore AeroDrop <i data-lucide="arrow-right"></i
+          ></a>
+          <a href="#contact" class="button">Contact me</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog
+      class="quick-view"
+      closedby="any"
+      id="jump"
+      aria-labelledby="jump-title"
+    >
+      <form method="dialog">
+        <button aria-label="Close shortcuts"><i data-lucide="x"></i></button>
+      </form>
+      <h2 id="jump-title">Jump to</h2>
+      <nav aria-label="Section shortcuts">
+        <a href="#home"><kbd aria-hidden="true">1</kbd><span>Home</span></a>
+        <a href="#projects"
+          ><kbd aria-hidden="true">2</kbd><span>Selected projects</span></a
+        >
+        <a href="#aero"
+          ><kbd aria-hidden="true">3</kbd
+          ><span>AeroDrop<small>Flutter & QA</small></span></a
+        >
+        <a href="#safe"
+          ><kbd aria-hidden="true">4</kbd
+          ><span>SafeDegrees<small>IoT & mobile</small></span></a
+        >
+        <a href="#synith"
+          ><kbd aria-hidden="true">5</kbd
+          ><span>SynithAI<small>Full-stack web</small></span></a
+        >
+        <a href="#skills"><kbd aria-hidden="true">6</kbd><span>Skills</span></a>
+        <a href="#about"
+          ><kbd aria-hidden="true">7</kbd><span>About me</span></a
+        >
+        <a href="#contact"
+          ><kbd aria-hidden="true">8</kbd><span>Contact</span></a
+        >
+      </nav>
+    </dialog>
     <dialog class="reader" id="aero-study" aria-labelledby="aero-title">
       <div class="reader-heading">
         <div>
@@ -1352,12 +1533,15 @@
         aria-label="AeroDrop case study"
       >
         <p class="repo-date">Capstone testing · Nov 2026</p>
-        <p class="lead">From a campus shop to a drone drop zone.</p>
-        <h3>Connecting orders to flights</h3>
+        <p class="lead">
+          Student accounts and testing for a campus drone delivery app.
+        </p>
+        <h3>Where will my order arrive?</h3>
         <p>
-          Students needed to choose a delivery point and track their order. Our
-          capstone team had to connect each order to a drone flight and show its
-          progress in the app.
+          Students ordering from a campus shop needed to choose a pickup point
+          and follow their delivery. Our team linked each order to a drone
+          flight so students could select a drop zone and track the flight on
+          their phones.
         </p>
         <img
           class="case-image"
@@ -1365,16 +1549,23 @@
           src="/aero-team.webp"
           alt="AeroDrop team at UCLM"
         />
-        <h3>Flutter account flows</h3>
+        <h3>My work on student accounts</h3>
         <p>
-          I helped build the account flows in our Flutter app. We used Supabase
-          and PostgreSQL for the backend, OpenStreetMap for maps, and Open-Meteo
-          for weather data.
+          I helped build the account screens in Flutter. We stored student
+          account data in PostgreSQL through Supabase. The delivery features
+          used OpenStreetMap for maps and Open-Meteo for weather updates.
         </p>
-        <h3>Testing and verification</h3>
+        <figure class="signal-flow" aria-label="AeroDrop account data flow">
+          <div>Flutter account screens</div>
+          <div>Supabase</div>
+          <div>PostgreSQL account data</div>
+        </figure>
+        <h3>Checking the app and website</h3>
         <p>
-          I contributed to the team’s automated test suite. It covered 142 unit
-          cases and 34 integration cases across the app and website.
+          During alpha and user acceptance testing, I walked through an order as
+          a student would. I also contributed to the team’s 176 automated tests.
+          We used 142 unit tests to check individual behaviors and 34
+          integration tests to check how the parts worked together.
         </p>
         <table class="test-matrix">
           <caption>
@@ -1408,22 +1599,19 @@
             >View all 176 cases on GitHub</a
           >
         </p>
-        <h3>Account validation</h3>
+        <h3>What happens if a student reuses a password?</h3>
         <p>
-          In
           <a
             class="evidence"
             href="https://github.com/Rzenz/AeroDrop/blob/80ec37819c58b974bbf51fd3eadea7577b528c2f/test/unit_testing/change_password_case_025_test.dart"
             target="_blank"
             rel="noopener"
             >CASE-025</a
-          >, the team’s test enters the current password as the new password. It
-          checks that the app shows “New password must be different” when the
-          user tries to save.
-        </p>
-        <p>
-          I also took part in alpha and user acceptance testing to review how
-          the steps fit together from a student’s perspective.
+          >
+          checks what the student sees after entering their current password as
+          the new one and trying to save. The team’s test verifies that the app
+          displays “New password must be different” so the student knows what to
+          change.
         </p>
         <p class="credit">
           Team photo and video from
@@ -1500,12 +1688,13 @@
         aria-label="SafeDegrees case study"
       >
         <p class="repo-date">Prototype development · Nov – Dec 2026</p>
-        <p class="lead">Checking water temperature without touching it.</p>
-        <h3>Designing for reduced temperature sensitivity</h3>
+        <p class="lead">A spoken warning before someone touches the water.</p>
+        <h3>Checking water temperature by ear</h3>
         <p>
-          People who have difficulty sensing heat or cold may need to check the
-          water without watching a screen. SafeDegrees announces when the
-          temperature falls outside the range they set.
+          People with reduced temperature sensitivity can have trouble judging
+          hot or cold water by touch. Our prototype lets users set their own
+          upper and lower limits and hear a warning when the water falls outside
+          that range.
         </p>
         <img
           class="case-image"
@@ -1513,7 +1702,13 @@
           src="/safe-prototype.webp"
           alt="SafeDegrees prototype demonstration"
         />
-        <h3>From sensor to spoken alert</h3>
+        <h3>How I connected the sensor to the app</h3>
+        <p>
+          I connected a waterproof DS18B20 probe to an ESP32 and integrated the
+          readings into our Flutter app. The ESP32 compares each reading with
+          the user’s limits. A paired Bluetooth speaker can announce the warning
+          so the user can hear it without checking a screen.
+        </p>
         <figure class="signal-flow" aria-label="SafeDegrees system diagram">
           <div>DS18B20 sensor</div>
           <div>ESP32</div>
@@ -1522,18 +1717,11 @@
             ><span>Web dashboard</span>
           </div>
         </figure>
+        <h3>When the phone leaves the network</h3>
         <p>
-          A waterproof DS18B20 probe sends readings to an ESP32. The firmware
-          compares each reading with the user’s limits. A paired Bluetooth
-          speaker can announce a warning, and the phone and web dashboard
-          display the alert.
-        </p>
-        <h3>Device discovery and cloud fallback</h3>
-        <p>
-          A phone can lose access to the sensor when it leaves the local
-          network. I connected the ESP32 to a Flutter app that first looks for
-          the device over Wi-Fi using mDNS and UDP. If discovery fails, the app
-          falls back to the cloud.
+          I used mDNS and UDP to find the ESP32 on the local network. If
+          discovery fails or the phone leaves that network, the app switches to
+          the cloud so it can still retrieve readings.
         </p>
         <a
           class="case-proof"
@@ -1544,13 +1732,13 @@
             data-lucide="arrow-up-right"
           ></i
         ></a>
-        <h3>Android widget and temperature history</h3>
+        <h3>Current readings and temperature history</h3>
         <p>
-          I built a home screen widget for the latest reading and added PDF
-          exports so users can review past temperatures. We used GitHub Actions
-          to automate Android builds.
+          The app and web dashboard show alerts. I built an Android home screen
+          widget so users can check the latest reading at a glance, and added
+          PDF exports so they can review earlier temperatures. Our team
+          automated Android builds with GitHub Actions.
         </p>
-
         <div class="stack">
           <div class="tech-group">
             <span>Hardware</span>
@@ -1615,12 +1803,15 @@
         aria-label="SynithAI case study"
       >
         <p class="repo-date">Project development · Mar – Dec 2026</p>
-        <p class="lead">A streaming platform for artists and listeners.</p>
-        <h3>One catalog for artists and listeners</h3>
+        <p class="lead">
+          Finding music when you know the mood but not the title.
+        </p>
+        <h3>Searching beyond song titles</h3>
         <p>
-          Artists need to manage releases, while listeners need to find songs
-          and return to recent tracks. SynithAI connects those tasks through a
-          shared music catalog.
+          Artists manage releases in a shared catalog. Listeners can search for
+          a track or return to a song they played earlier. I integrated Gemini
+          so they can also describe a mood and get suggestions from that same
+          catalog.
         </p>
         <img
           class="case-image"
@@ -1630,16 +1821,28 @@
           sizes="(max-width: 940px) 87vw, 54vw"
           alt="SynithAI streaming dashboard"
         />
-        <h3>Web player and accounts</h3>
+        <h3>Keeping accounts across sessions</h3>
         <p>
           I connected the React player to an Express API running on Node.js. I
-          helped implement sign-in and used Neon PostgreSQL to store account
-          data between sessions.
+          helped implement sign-in and stored account data in Neon PostgreSQL so
+          it would persist between visits.
         </p>
+        <figure class="signal-flow" aria-label="SynithAI account data flow">
+          <div>React web player</div>
+          <div>Express API on Node.js</div>
+          <div>Neon PostgreSQL</div>
+        </figure>
+        <h3>Testing subscriptions</h3>
         <p>
-          When an audio or cover image transfer failed, the server could try to
-          send a second response. I changed both routes to send a 404 only if
-          the response headers had not already gone out.
+          I integrated Stripe and tested subscription payments in its sandbox so
+          I could exercise the payment flow without charging a listener.
+        </p>
+        <h3>Fixing a second response during playback</h3>
+        <p>
+          If an audio or cover image transfer failed partway through, the server
+          could try to send a second response. Once the first response’s headers
+          go out, the server can’t change its status. I updated both routes to
+          send a 404 only when the headers haven’t been sent yet.
         </p>
         <a
           class="case-proof"
@@ -1648,18 +1851,6 @@
           rel="noopener"
           >View my fix on GitHub<i data-lucide="arrow-up-right"></i
         ></a>
-        <h3>Music recommendations</h3>
-        <p>
-          I used Gemini to recommend tracks from the catalog based on the
-          listener’s mood. Listeners can start with a mood even when they don’t
-          have a song title in mind.
-        </p>
-        <h3>Payment processing</h3>
-        <p>
-          I integrated Stripe into the payment flow. The project supports
-          subscription testing in Stripe’s sandbox.
-        </p>
-
         <p class="credit">
           <a
             href="https://github.com/VanquishVoid/SynithAI#readme"

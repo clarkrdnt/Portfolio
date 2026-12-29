@@ -1,15 +1,26 @@
-import { orbitRequest } from "./orbit-music";
+import { letterSignals } from "./morse";
+import "./stationery.css";
+import "./letter-sky.css";
+import {
+  botanicals,
+  envelope,
+  initialStars,
+  stationery,
+  letterSky,
+} from "./stationery";
+import { orbitRequest, type setupOrbitMusic } from "./orbit-music";
 
 export function setupConstellation(
   room: HTMLDialogElement,
   clue: HTMLButtonElement,
   space: HTMLElement,
-  playChime: () => void,
+  music: Pick<ReturnType<typeof setupOrbitMusic>, "chime" | "letterLevel">,
 ) {
   const stage = document.createElement("div");
   stage.className = "constellation";
   stage.hidden = true;
   stage.innerHTML = `
+ ${botanicals}
  <form class="cipher" autocomplete="off">
  <label for="star-code">What does the light spell?</label>
  <p>Enter one letter or its Morse code.</p>
@@ -23,38 +34,15 @@ export function setupConstellation(
  </div>
  <button type="button" class="star-mail" aria-label="Open letter" aria-describedby="mail-message" hidden>
    <span id="mail-message">The universe has a message for you</span>
-   <svg viewBox="0 0 320 200" aria-hidden="true" fill="none">
-     <defs>
-       <linearGradient id="night-paper" x2=".35" y2="1">
-         <stop stop-color="#494269"/><stop offset=".52" stop-color="#242341"/><stop offset="1" stop-color="#100f27"/>
-       </linearGradient>
-       <radialGradient id="solar-seal" cx=".35" cy=".26" r=".78">
-         <stop stop-color="#ffe9ad"/><stop offset=".42" stop-color="#e9a45d"/><stop offset=".8" stop-color="#9e4a30"/><stop offset="1" stop-color="#ffce7d"/>
-       </radialGradient>
-     </defs>
-     <rect x="3" y="4" width="314" height="192" rx="10" fill="url(#night-paper)" stroke="#f7ce95"/>
-     <path d="M5 192L146 87Q160 77 174 87L315 192" fill="url(#night-paper)" stroke="#c79c79"/>
-     <g class="mail-flap">
-       <path d="M4 11Q6 4 13 4H307Q315 4 316 11L173 119Q160 129 147 119Z" fill="url(#night-paper)" stroke="#ffda9d"/>
-       <path d="M13 9L160 119L307 9M95 65Q160 18 225 65M121 85Q160 52 199 85" stroke="#f7d395" opacity=".43"/>
-       <path d="M160 26L163 40L175 43L163 46L160 60L157 46L145 43L157 40Z" fill="#fff1ca"/>
-       <g fill="#ffe6bd"><circle cx="95" cy="65" r="2"/><circle cx="225" cy="65" r="2"/><circle cx="124" cy="49" r="2"/><circle cx="196" cy="49" r="2"/></g>
-       <circle cx="160" cy="112" r="26" fill="url(#solar-seal)" stroke="#ffe2ad"/>
-       <circle cx="160" cy="112" r="21" stroke="#84412d"/>
-       <path fill="#782e2c" d="M160 124C133 106 154 95 160 106C166 95 187 106 160 124"/>
-     </g>
-     <g class="seal-flare" transform="translate(160 112)">
-       <circle r="26" fill="url(#ember-light)"/>
-       <circle r="27" stroke="#ffe3a7"/>
-       <circle r="34" stroke="#fff2d4" stroke-dasharray="1 12" stroke-width="2"/>
-     </g>
-     <path d="M103 167H151M169 167H217M160 162L165 167L160 172L155 167Z" stroke="#f6ca90"/>
-   </svg>
+   ${envelope}
    <small>Open letter</small>
 
  </button>
+ ${letterSky}
+ <svg class="margin-bloom" aria-hidden="true" viewBox="-105 -134 188 170"><use href="#bouquet"/></svg>
  <article class="starlight" hidden tabindex="0" aria-label="Letter">
 
+ <button type="button" class="press-flower" aria-label="Scatter petals"><svg viewBox="-105 -134 188 170" aria-hidden="true"><use href="#bouquet"/></svg></button>
  <svg class="letter-dawn" viewBox="0 0 320 54" aria-hidden="true" fill="none">
    <path d="M2 39 Q160 8 318 39 M39 43 Q160 5 281 43" stroke="currentColor" opacity=".45" stroke-width=".7"/>
    <path fill="currentColor" d="M160 1 Q161 22 176 24 Q161 26 160 47 Q159 26 144 24 Q159 22 160 1"/>
@@ -63,6 +51,9 @@ export function setupConstellation(
  <span class="spoken-letter"></span>
  <div></div>
  <section class="sign-off" hidden>
+   <button type="button" class="wish" aria-controls="afterword" aria-expanded="false">
+   <svg viewBox="-80 -68 168 96" aria-hidden="true"><use href="#fern" transform="rotate(-74) scale(.92)"/><use href="#breath" transform="rotate(58) scale(.95)"/><g class="flower-head"><use href="#pressed-cosmos" transform="translate(-12 -20) rotate(-13)"/></g><use href="#gold-star" transform="translate(29 -37) scale(1.25)"/></svg>
+   <span class="flower-hint">Tap the flower</span><span class="plain-ending">Read closing line</span></button>
    <i class="shooting-star" aria-hidden="true"></i>
    <svg role="img" aria-label="Clark" viewBox="0 0 240 94" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
      <path pathLength="1" d="M11 54 Q21 52 33 52 M81 34 C99 15 89 3 66 17 C42 32 26 76 61 68 Q76 65 89 49 C120 16 115 0 103 15 C92 29 73 80 105 54 C119 40 124 33 133 42 C124 31 105 52 110 59 Q114 68 135 38 C119 72 141 60 152 39 L145 60 C151 45 160 32 163 40 Q166 47 177 38 C197 19 202 1 191 12 Q180 24 167 59 Q181 35 191 39 Q199 44 175 50 C189 49 178 80 222 49"/>
@@ -99,16 +90,22 @@ export function setupConstellation(
        <path pathLength="1" d="M506,204 L465,137 L394,118 L353,155 L382,248 L343,310 L330,389 L310,468 L438,441 L572,420 L709,363 L765,263 L771,205 L703,139 L623,117 L536,157 Z" stroke="currentColor" stroke-width="1.8"/>
        <g class="heart-stars" fill="currentColor"><circle cx="506" cy="204" r="5"/><circle cx="465" cy="137" r="3"/><circle cx="394" cy="118" r="3"/><circle cx="353" cy="155" r="5"/><circle cx="382" cy="248" r="3"/><circle cx="343" cy="310" r="3"/><circle cx="330" cy="389" r="5"/><circle cx="310" cy="468" r="3"/><circle cx="438" cy="441" r="3"/><circle cx="572" cy="420" r="5"/><circle cx="709" cy="363" r="3"/><circle cx="765" cy="263" r="3"/><circle cx="771" cy="205" r="5"/><circle cx="703" cy="139" r="3"/><circle cx="623" cy="117" r="3"/><circle cx="536" cy="157" r="5"/></g>
      </g>
+   ${initialStars}
    </svg>
      <small>Light the heart</small>
    </button>
    <figcaption>Heart Nebula <span>✦</span> IC 1805</figcaption>
  </figure>
+ <p class="postscript" id="afterword" role="status" hidden></p>
  </article>
+ <span class="folio-light" aria-hidden="true"></span>
  <nav class="letter-controls" aria-label="Scene controls">
    <button class="back" type="button" aria-label="Back to hint">Hint</button>
    <button class="show-letter" type="button" hidden>Show full letter</button>
    <button class="read-more" type="button" hidden>Read on</button>
+   <button class="plain-letter" type="button" aria-label="Reading mode" title="Reading mode" aria-pressed="false" hidden>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>
+   </button>
    <button class="pause-sky" type="button" aria-label="Pause sky">Pause sky</button>
  </nav>`;
   room.append(stage);
@@ -131,17 +128,38 @@ export function setupConstellation(
     motion.matches ||
     stage.classList.contains("sky-still") ||
     document.documentElement.classList.contains("paused");
+  const art = stationery(stage, still, music.letterLevel, checkEnd);
   let pen = 0;
   let farewell: Animation | undefined;
   function finishWriting(follow = false) {
     clearTimeout(pen);
+    resumePen = undefined;
     if (skip.hidden) return;
     if (document.activeElement === skip) page.focus({ preventScroll: true });
+    art.finish();
     skip.hidden = true;
     spoken.textContent = "";
     paper.classList.remove("sentence-rest");
     paper.removeAttribute("aria-hidden");
     paper.textContent = letter;
+    // Keep line breaks and the exact accessible text when styling the verse.
+    const parts = letter.split("\n\n");
+    const verseEnd = parts.findIndex(
+      (part, i) =>
+        i > 3 &&
+        part.length > 90 &&
+        parts.slice(i - 3, i).every((line) => line.length <= 78),
+    );
+    if (verseEnd >= 3) {
+      const lines = document.createElement("span");
+      lines.className = "verse";
+      lines.textContent = parts.slice(verseEnd - 3, verseEnd).join("\n\n");
+      paper.replaceChildren(
+        parts.slice(0, verseEnd - 3).join("\n\n") + "\n\n",
+        lines,
+        "\n\n" + parts.slice(verseEnd).join("\n\n"),
+      );
+    }
     sign.hidden = heart.hidden = false;
     if (follow) sign.scrollIntoView({ block: "nearest", behavior: "instant" });
     checkEnd();
@@ -149,9 +167,19 @@ export function setupConstellation(
   skip.onclick = () => finishWriting();
   motion.addEventListener("change", () => {
     if (motion.matches) {
+      art.settle();
       finishWriting();
       sign.classList.remove("signing");
       farewell?.finish();
+    }
+  });
+  let resumePen: (() => void) | undefined;
+  document.addEventListener("visibilitychange", () => {
+    stage.classList.toggle("away", document.hidden);
+    if (!document.hidden && resumePen) {
+      const resume = resumePen;
+      resumePen = undefined;
+      resume();
     }
   });
   function writeLetter() {
@@ -167,15 +195,26 @@ export function setupConstellation(
     paper.setAttribute("aria-hidden", "true");
     const chars = Array.from(letter);
     const ink = document.createTextNode("");
-    paper.append(ink);
+    // Keep one short run of fresh ink without adding a node per character.
+    const fresh = document.createElement("span");
+    fresh.className = "fresh-ink";
+    paper.append(ink, fresh);
     let index = 0,
       pace = 32;
     function write() {
+      if (document.hidden) {
+        resumePen = write;
+        return;
+      }
       const follow =
         page.scrollHeight - page.clientHeight - page.scrollTop < 12;
       if (index >= chars.length) return finishWriting(follow);
       const char = chars[index++];
-      ink.appendData(char);
+      if (/\s/.test(char)) {
+        ink.appendData(fresh.textContent + char);
+        fresh.textContent = "";
+      } else fresh.textContent += char;
+      const pauseForThought = art.write(index, char);
       if (follow) page.scrollTop = page.scrollHeight;
       const end =
         index === chars.length ||
@@ -191,9 +230,9 @@ export function setupConstellation(
       if (char === "\n") delay = 235;
       else if (/[,;:]/.test(char)) delay = 140 + Math.random() * 95;
       else if (char === " ") delay += 22;
-      pen = window.setTimeout(write, delay);
+      pen = window.setTimeout(write, delay + pauseForThought);
     }
-    pen = window.setTimeout(write, 440);
+    pen = window.setTimeout(write, 1640);
   }
   ignite.onclick = () => {
     ignite.setAttribute(
@@ -212,6 +251,8 @@ export function setupConstellation(
     ignite.classList.remove("tracking");
   const mail = stage.querySelector<HTMLButtonElement>(".star-mail")!;
   function resetMail() {
+    stage.classList.remove("returning");
+    art.reset();
     if (farewell) {
       farewell.onfinish = null;
       farewell.cancel();
@@ -221,6 +262,7 @@ export function setupConstellation(
     sign.hidden = true;
     sign.classList.remove("signed", "signing");
     clearTimeout(pen);
+    resumePen = undefined;
     skip.hidden = true;
     spoken.textContent = "";
     paper.classList.remove("sentence-rest");
@@ -246,6 +288,15 @@ export function setupConstellation(
   function freeze(still: boolean) {
     stage.classList.toggle("sky-still", still);
     if (still) {
+      // A paused reveal must leave all destinations visible and selectable.
+      for (const animation of sky.getAnimations({ subtree: true })) {
+        if (
+          animation instanceof CSSAnimation &&
+          ["sky-open", "starburst", "scatter"].includes(animation.animationName)
+        )
+          animation.finish();
+      }
+      art.settle();
       sign.classList.remove("signing");
       farewell?.finish();
       finishWriting();
@@ -283,9 +334,12 @@ export function setupConstellation(
       sign.getBoundingClientRect().bottom <= bottom + 1
     ) {
       sign.classList.add("signed");
-      if (!still()) sign.classList.add("signing");
+      if (!still()) {
+        sign.classList.add("signing");
+        art.sign();
+      }
     }
-    if (page.classList.contains("at-end")) return;
+    if (!heart.offsetHeight || page.classList.contains("at-end")) return;
     if (
       heart.getBoundingClientRect().top <
       bottom - Math.min(100, heart.offsetHeight / 3)
@@ -323,6 +377,8 @@ export function setupConstellation(
   const exchange = room.querySelector<HTMLElement>(".exchange")!;
   let first = "",
     letter = "",
+    initial = "",
+    postscript = "",
     request: AbortController | undefined,
     source: HTMLButtonElement | undefined;
   function clear() {
@@ -336,7 +392,13 @@ export function setupConstellation(
     gate.hidden = false;
     input.readOnly = false;
     space.inert = exchange.inert = false;
-    input.value = notice.textContent = paper.textContent = letter = "";
+    input.value =
+      notice.textContent =
+      paper.textContent =
+      letter =
+      initial =
+      postscript =
+        "";
   }
   clue.onclick = () => {
     if (!first || !clue.textContent) return;
@@ -356,17 +418,28 @@ export function setupConstellation(
     }
     if (!page.hidden && source && !still()) {
       clearTimeout(pen);
+      resumePen = undefined;
+      art.settle();
       page.inert = true;
       const target = source.getBoundingClientRect();
       const x = target.left + target.width / 2 - innerWidth / 2;
       const y = target.top + target.height / 2 - innerHeight / 2;
+      stage.classList.add("returning");
+      mail.style.setProperty("--home-x", x + "px");
+      mail.style.setProperty("--home-y", y + "px");
       farewell = page.animate(
         [
           { opacity: 1, transform: "none" },
-          { opacity: 0.65, transform: "scale(.92)", offset: 0.4 },
-          { opacity: 0, transform: `translate(${x}px,${y}px) scale(.06)` },
+          {
+            opacity: 1,
+            transform:
+              "perspective(950px) rotateX(22deg) translateY(-11%) scale(.54)",
+            offset: 0.26,
+          },
+          { opacity: 0, transform: "translateY(3%) scale(.23)", offset: 0.44 },
+          { opacity: 0, transform: "scale(.23)" },
         ],
-        { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" },
+        { duration: 1450, easing: "linear", fill: "forwards" },
       );
       farewell.onfinish = returnToStars;
     } else returnToStars();
@@ -417,11 +490,13 @@ export function setupConstellation(
       back.textContent = "Galaxies";
       back.setAttribute("aria-label", "Back to galaxies");
       mail.hidden = false;
+      art.arrive(initial);
       mail.focus({ preventScroll: true });
     };
     sky.append(galaxy);
   }
   mail.onclick = () => {
+    art.open(letter, postscript);
     mail.inert = true;
     page.classList.remove("at-end");
     if (!cloud.hasAttribute("href"))
@@ -431,6 +506,17 @@ export function setupConstellation(
     writeLetter();
     checkEnd();
     page.focus({ preventScroll: true });
+  };
+  input.oninput = () => {
+    const value = input.value
+      .toUpperCase()
+      .replace(/[−–—]/g, "-")
+      .replace(/[·•]/g, ".");
+    const index = letterSignals.indexOf(value);
+    input.value =
+      index >= 0 && value === clue.textContent
+        ? String.fromCharCode(65 + index)
+        : value;
   };
   gate.onsubmit = async (e) => {
     e.preventDefault();
@@ -471,7 +557,10 @@ export function setupConstellation(
           /* CSS fallback remains interactive. */
         });
       letter = data.letter;
-      playChime();
+      const signal = letterSignals.indexOf(key);
+      initial = signal < 0 ? key : String.fromCharCode(65 + signal);
+      postscript = typeof data.postscript === "string" ? data.postscript : "";
+      music.chime();
       gate.hidden = true;
       sky.hidden = false;
       sky.inert = false;

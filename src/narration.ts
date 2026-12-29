@@ -100,7 +100,8 @@ export function createNarrator(
       const track = tracks[index];
       scene.recording(track);
       // Keep returning visitors on the recordings that match these cues.
-      audio.src = import.meta.env.BASE_URL + recordingPath(track) + "?v=2";
+      const version = track === "skills" ? 3 : 2;
+      audio.src = import.meta.env.BASE_URL + recordingPath(track) + "?v=" + version;
       audio.addEventListener("pause", interrupted);
       audio.onerror = fail;
       audio.onwaiting = wait;

@@ -110,6 +110,7 @@ test.describe("touch", () => {
     await touch("touchStart", 110);
     for (let x = 126; x <= 270; x += 16) await touch("touchMove", x);
     await touch("touchEnd");
+    await page.getByRole("button", { name: "Scene controls" }).tap();
     const angle = page.getByRole("slider", { name: "Viewing angle" });
     await expect(angle).not.toHaveValue("6");
     await page.getByRole("button", { name: "Reset viewing angle" }).tap();

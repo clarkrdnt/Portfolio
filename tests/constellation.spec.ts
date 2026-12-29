@@ -30,7 +30,7 @@ for (const [width, height, key] of [
           });
         if (body.code !== "test" || !["A", ".-"].includes(body.key))
           return r.fulfill({ status: 403 });
-        return r.fulfill({ json: { letter } });
+        return r.fulfill({ json: { letter, postscript: "A quiet thought." } });
       });
       if (width === 568)
         await page.route("**/starfields-*.js", (route) => route.abort());
@@ -58,7 +58,8 @@ for (const [width, height, key] of [
       await expect(d.getByRole("alert")).toContainText("Try");
       await expect(d.locator(".universe")).toBeHidden();
       expect(chimes).toBe(0);
-      await input.fill(key);
+      await input.fill(key.toLowerCase());
+      await expect(input).toHaveValue("A");
       await input.press("Enter");
       const galaxies = d.locator(".island"),
         note = d.locator(".starlight");
@@ -92,6 +93,8 @@ for (const [width, height, key] of [
       await expect(mail).toHaveAccessibleDescription(
         "The universe has a message for you",
       );
+      await expect(mail.locator(".recipient")).toHaveCount(0);
+      await expect(mail.locator(".mail-insert .ink-lines")).toHaveCount(1);
       const mailBox = (await mail.boundingBox())!;
       expect(mailBox.height).toBeGreaterThan(130);
       await expect(note.locator("div")).toBeEmpty();
@@ -108,6 +111,18 @@ for (const [width, height, key] of [
       }
       await galaxies.last().click();
       await mail.press("Enter");
+      const bouquet = note.getByRole("button", { name: "Scatter petals" });
+      expect(
+        (await bouquet.locator("svg").boundingBox())!.height,
+      ).toBeGreaterThan(54);
+      await bouquet.click();
+      await expect(d.locator(".paper-fx")).toHaveCount(0);
+      const reader = d.getByRole("button", { name: "Reading mode" });
+      await reader.click();
+      await expect(bouquet).toBeHidden();
+      await expect(note.locator(".plain-ending")).toHaveCSS("display", "block");
+      await expect(note.locator("div")).toHaveText(letter);
+      await reader.click();
       await d.getByRole("button", { name: "Read on" }).click();
       await expect
         .poll(() => note.evaluate((el) => el.scrollTop))
@@ -118,6 +133,7 @@ for (const [width, height, key] of [
       ).toBeVisible();
       await expect(note).toHaveClass(/at-end/);
       await expect(note).not.toHaveClass(/forming/);
+      await expect(note).toHaveCSS("animation-name", "none");
       await expect(note.getByRole("img", { name: "Clark" })).toBeVisible();
       await expect(note.locator(".shooting-star")).toHaveCSS(
         "animation-name",
@@ -154,7 +170,26 @@ for (const [width, height, key] of [
       );
       await heart.press("Space");
       await expect(heart).toHaveAttribute("aria-pressed", "false");
+      await expect(note.locator(".flower-head")).toHaveCSS(
+        "animation-name",
+        "none",
+      );
+      const hint = note.locator(".flower-hint");
+      const label = (await hint.boundingBox())!;
+      const flower = (await note.locator(".wish svg").boundingBox())!;
+      expect(label.y - flower.y - flower.height).toBeGreaterThanOrEqual(4);
+      expect(label.x + label.width).toBeLessThan(
+        (await note.locator(".sign-off > svg").boundingBox())!.x,
+      );
+      await hint.click();
+      await expect(note.locator(".initial-stars")).toHaveCSS("opacity", "1");
+      await expect(note.locator("#star-letter")).toHaveText("A");
+      await expect(note.locator(".postscript")).toHaveText("A quiet thought.");
+      await expect(note.locator(".postscript")).toBeInViewport();
       await page.keyboard.press("Escape");
+      await expect(d.locator(".recipient")).toHaveCount(0);
+      await expect(d.locator("#star-letter")).toBeEmpty();
+      await expect(note.locator(".postscript")).toBeEmpty();
       await expect(note).toBeHidden();
       await page.keyboard.press("Escape");
       await expect(d).toBeVisible();
@@ -273,6 +308,8 @@ test("galaxies keep turning while the letter stays readable, and can be paused",
   await expect(signature).toBeHidden();
   const paper = note.locator("div");
   await expect(paper).toContainText("Dear");
+  await note.getByRole("button", { name: "Scatter petals" }).click();
+  await expect(d.locator(".petal").first()).toBeVisible();
   expect((await paper.textContent())!.length).toBeLessThan(200);
   await expect(paper).toHaveText("Dear reader,\n\nA long letter.");
   const cursor = () =>
@@ -308,9 +345,18 @@ test("galaxies keep turning while the letter stays readable, and can be paused",
     "cloud-bloom",
   );
   await expect(note.locator(".dust")).toBeVisible();
+  const bloom = note.locator(".flower-head");
+  const positionOfFlower = () =>
+    bloom.evaluate((el) => getComputedStyle(el).transform);
+  const beforeBloom = await positionOfFlower();
+  await expect.poll(positionOfFlower).not.toBe(beforeBloom);
   const pause = d.getByRole("button", { name: "Pause sky" });
   await pause.click();
   await expect.poll(spinning).toBe(false);
+  await expect(note.locator(".flower-head")).toHaveCSS(
+    "animation-play-state",
+    "paused",
+  );
   await expect(note.locator(".shooting-star")).toHaveCSS(
     "animation-name",
     "none",
@@ -370,4 +416,103 @@ test("galaxies keep turning while the letter stays readable, and can be paused",
   await expect.poll(playing).toEqual([]);
   await d.getByRole("button", { name: "Back to galaxies" }).click();
   await expect.poll(playing).toEqual([]);
+});
+
+test("letter sky stays continuous through the quiet paragraph, reading mode, rotation and replay", async ({
+  page,
+}) => {
+  test.setTimeout(45000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const sample =
+    "Dear reader,\n\nA breeze\n\nA still afternoon\n\n" +
+    "We watched the clouds pass by. ".repeat(52) +
+    "\n\nUntil next time.";
+  await page.route("**/api/music", (route) => route.abort());
+  await page.route("**/api/orbit", (route) =>
+    route.fulfill({
+      json: route.request().postDataJSON().key
+        ? { letter: sample }
+        : { admiration: "A", hint: "Look up.", morse: ".-" },
+    }),
+  );
+  await page.goto("/#home");
+  const d = page.locator(".encounter");
+  for (let i = 0; i < 5; i++)
+    await page.locator(".orbit-surface").press("Enter");
+  const first = d.locator(".exchange input");
+  await first.fill("test");
+  await first.press("Enter");
+  await d.getByText("Admiration", { exact: true }).click();
+  await d.locator(".hint").click();
+  await d.locator(".morse").click();
+  const code = d.getByLabel("Second passcode");
+  await code.fill("A");
+  await code.press("Enter");
+  const galaxy = d.locator(".island").first();
+  // Pausing during the burst should reveal the choices without replaying it.
+  await expect
+    .poll(() => galaxy.evaluate((el) => Number(getComputedStyle(el).opacity)))
+    .toBeGreaterThan(0);
+  await d.getByRole("button", { name: "Pause sky" }).click();
+  await expect(d.locator(".universe p")).toHaveCSS("opacity", "1");
+  await expect(d.locator(".island").last()).toHaveCSS("opacity", "1");
+  await d.getByRole("button", { name: "Resume sky" }).click();
+  await expect(galaxy).toHaveCSS("opacity", "1");
+  await galaxy.click();
+  await d.getByRole("button", { name: "Open letter" }).click();
+  const sky = d.locator(".universe"),
+    note = d.locator(".starlight"),
+    canvas = galaxy.locator("canvas");
+  const rotation = () => canvas.evaluate((c) => getComputedStyle(c).rotate);
+  await expect(note.locator("div")).toContainText("still afternoon", {
+    timeout: 11000,
+  });
+  const start = await rotation();
+  await expect.poll(rotation, { timeout: 1700 }).not.toBe(start);
+  await expect(sky).toHaveCSS("opacity", "1");
+  await d.locator(".show-letter").click();
+  await expect(note.locator("div")).toHaveText(sample);
+  const toggle = d.getByRole("button", { name: "Reading mode" });
+  await note.evaluate((n) => (n.scrollTop = n.clientHeight));
+  await toggle.click();
+  await expect(sky).toBeVisible();
+  await expect(note.locator(".press-flower")).toBeHidden();
+  await toggle.click();
+  for (const [width, height] of [
+    [844, 390],
+    [320, 568],
+    [568, 320],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(note).toBeInViewport({ ratio: 0.99 });
+    expect(
+      await note.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    expect(
+      await sky.evaluate(
+        (el) => el.clientWidth >= innerWidth && el.clientHeight >= innerHeight,
+      ),
+    ).toBe(true);
+    await expect(d.locator(".letter-controls")).toBeInViewport({ ratio: 0.99 });
+  }
+  await d.locator(".pause-sky").click();
+  await note.locator(".wish").click();
+  await expect(note.locator(".ignite")).toHaveAttribute("aria-pressed", "true");
+  const paused = await rotation();
+  await page.waitForTimeout(180);
+  expect(await rotation()).toBe(paused);
+  await d.locator(".pause-sky").click();
+  await expect(note.locator(".postscript")).toHaveCSS("animation-name", "none");
+  await expect.poll(rotation).not.toBe(paused);
+  await page.keyboard.press("Escape");
+  await expect(galaxy).toBeFocused();
+  await galaxy.click();
+  await d.locator(".star-mail").click();
+  await expect(note.locator("div")).toBeEmpty();
+  await page.keyboard.press("Escape");
+  await expect(galaxy).toBeFocused();
+  await expect(d.locator(".paper-fx")).toHaveCount(0);
 });

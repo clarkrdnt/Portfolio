@@ -57,9 +57,15 @@ const routes: Record<Topic, Choice[]> = {
   contact: ["resume", "ojt"],
   unknown: ["projects", "contact"],
 };
-export function nextTopics(topics: Topic[]) {
+export function nextTopics(topics: Topic[], context: Choice[] = []) {
+  if (topics.length === 1 && topics[0] === "projects") return routes.projects;
+  const related = topics
+    .flatMap((id) => routes[id])
+    .filter((id) => !topics.includes(id));
   const choices: Choice[] = [
-    ...topics.flatMap((id) => routes[id]),
+    ...related.slice(0, 1),
+    ...context,
+    ...related,
     "skills",
     "projects",
     "ojt",
@@ -86,10 +92,11 @@ export function watchSection(
     frame = 0;
   function update() {
     frame = 0;
+    // Keep keyboard targets stable until focus leaves their group.
     if (
       !box.open ||
-      box.hasAttribute("data-chat") ||
-      box.hasAttribute("data-mini")
+      box.hasAttribute("data-mini") ||
+      box.querySelector(".choices:focus-within, .follow:focus-within")
     )
       return;
     const line = Math.min(
@@ -99,18 +106,22 @@ export function watchSection(
         : innerHeight,
     );
     const section =
-      areas.findLast((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top <= line && r.bottom > line;
-      })?.id || "home";
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        ? "contact"
+        : areas.findLast((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top <= line && r.bottom > line;
+          })?.id || "home";
     if (section !== current) {
       current = section;
       render(starters[current]);
     }
   }
   function schedule() {
-    if (box.open && !frame) frame = requestAnimationFrame(update);
+    if (box.open && !box.hasAttribute("data-mini") && !frame)
+      frame = requestAnimationFrame(update);
   }
+  box.addEventListener("focusout", schedule);
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   new MutationObserver(schedule).observe(box, {

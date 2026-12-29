@@ -58,13 +58,13 @@ def section(value):
     y -= 25
 
 
-# Snapshot of the Playwright runs documented in the README.
+# Snapshot of the browser checks documented in the README.
 start("QA", "Portfolio QA report")
 text("Portfolio QA report", 24, "Bold", ink)
 text("27 Dec 2026", 10.5, right=True)
 y -= 23
 text(name, 12, "Bold", blue)
-text("Chrome   /   Playwright   /   Windows", 10, right=True)
+text("Chrome   /   Windows", 10, right=True)
 y -= 27
 paragraph("I tested the production build for access to project evidence, résumé downloads and contact details. I also checked keyboard navigation, touch gestures and motion preferences.")
 section("Full suite   /   63 of 63 passed")
