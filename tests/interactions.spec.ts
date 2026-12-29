@@ -139,23 +139,30 @@ test("background layers drift independently and freeze with Motion off", async (
   await page.waitForTimeout(180);
   expect(await positions()).toEqual(reduced);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect
-    .poll(async () => (await positions()).every((p, i) => p !== reduced[i]))
-    .toBe(true);
-  const moving = await positions();
-  expect(moving[0]).not.toEqual(moving[1]);
-  await expect
-    .poll(async () => (await positions()).every((p, i) => p !== moving[i]))
-    .toBe(true);
+  // A transient "none" on both layers is a style change, not a moving frame.
+  const nextFrame = async (previous: string[]) => {
+    let frame: string[] = [];
+    await expect
+      .poll(async () => {
+        frame = await positions();
+        return (
+          frame.length === 2 &&
+          frame[0] !== frame[1] &&
+          frame.every((value, i) => value !== "none" && value !== previous[i])
+        );
+      })
+      .toBe(true);
+    return frame;
+  };
+  const moving = await nextFrame(reduced);
+  await nextFrame(moving);
   await page.getByRole("button", { name: "Motion on" }).click();
   await page.waitForTimeout(80);
   const stopped = await positions();
   await page.waitForTimeout(220);
   expect(await positions()).toEqual(stopped);
   await page.getByRole("button", { name: "Motion off" }).click();
-  await expect
-    .poll(async () => (await positions()).every((p, i) => p !== stopped[i]))
-    .toBe(true);
+  await nextFrame(stopped);
 });
 
 test("shooting stars and celestial scenery follow the motion preference", async ({
