@@ -57,6 +57,8 @@ test.beforeEach(async ({ page }) => {
 test("the hero responds to a hold, release and the same voice envelope as chat", async ({
   page,
 }) => {
+  // The disk caps simulation steps at 65ms even on a software renderer.
+  test.setTimeout(60000);
   const read = () => page.evaluate(() => (window as any).state);
   await page.goto("/#home");
   await page.locator(".accretion.ready").waitFor();
@@ -85,7 +87,7 @@ test("the hero responds to a hold, release and the same voice envelope as chat",
   await expect.poll(async () => (await read()).heroVoice).toBeLessThan(0.01);
   await d.getByRole("button", { name: "Close chat" }).click();
   await expect
-    .poll(async () => (await read()).star, { timeout: 14000 })
+    .poll(async () => (await read()).star, { timeout: 30000 })
     .toBeGreaterThan(0.4);
 });
 

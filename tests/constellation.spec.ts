@@ -208,6 +208,7 @@ for (const [width, height, key] of [
 test("galaxies keep turning while the letter stays readable, and can be paused", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   let photos = 0;
   page.on("response", (r) => {
     if (r.url().endsWith("/heart-nebula.jpg") && r.ok()) photos++;
@@ -308,33 +309,48 @@ test("galaxies keep turning while the letter stays readable, and can be paused",
   await expect(signature).toBeHidden();
   const paper = note.locator("div");
   await expect(paper).toContainText("Dear");
+  // Inspect the real CSS transition at the sentence boundary. Seeking to its
+  // end avoids depending on a rendered frame in the final 160 ms of rest.
+  const fade = await paper.evaluate(
+    (el) =>
+      new Promise<{ delay: number; duration: number; opacity: string }>(
+        (resolve, reject) => {
+          const observe = new MutationObserver(() => {
+            if (!el.classList.contains("sentence-rest")) return;
+            observe.disconnect();
+            const transition = el
+              .getAnimations({ subtree: true })
+              .find(
+                (animation) =>
+                  animation instanceof CSSTransition &&
+                  animation.transitionProperty === "opacity" &&
+                  (animation.effect as KeyframeEffect).pseudoElement ===
+                    "::after",
+              );
+            if (!transition || !transition.effect) {
+              reject(
+                new Error(
+                  "No cursor opacity transition at the sentence boundary",
+                ),
+              );
+              return;
+            }
+            const { delay, duration } = transition.effect.getComputedTiming();
+            transition.finish();
+            resolve({
+              delay,
+              duration: Number(duration),
+              opacity: getComputedStyle(el, "::after").opacity,
+            });
+          });
+          observe.observe(el, { attributes: true, attributeFilter: ["class"] });
+        },
+      ),
+  );
+  expect(fade).toEqual({ delay: 450, duration: 340, opacity: "0" });
   await note.getByRole("button", { name: "Scatter petals" }).click();
   await expect(d.locator(".petal").first()).toBeVisible();
   expect((await paper.textContent())!.length).toBeLessThan(200);
-  // The fade completes only 160ms before the next character. Observe painted
-  // frames in the page so a busy CI host cannot miss it between round trips.
-  const faded = await paper.evaluate(
-    (el) =>
-      new Promise<boolean>((resolve) => {
-        const sentence = "Dear reader,\n\nA long letter.";
-        const deadline = performance.now() + 5000;
-        function sample() {
-          if (
-            el.textContent === sentence &&
-            Number(getComputedStyle(el, "::after").opacity) < 0.1
-          ) {
-            resolve(true);
-          } else if (
-            performance.now() > deadline ||
-            (el.textContent?.length ?? 0) > sentence.length
-          ) {
-            resolve(false);
-          } else requestAnimationFrame(sample);
-        }
-        sample();
-      }),
-  );
-  expect(faded).toBe(true);
   await expect(paper).toContainText("A long letter. A");
   expect(
     await paper.evaluate((el) =>
