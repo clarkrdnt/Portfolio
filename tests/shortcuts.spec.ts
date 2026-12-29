@@ -1,36 +1,33 @@
 import { test, expect } from "@playwright/test";
 
-test("visitors can jump directly to evidence by keyboard", async ({ page }) => {
+test("project navigation stays inline on desktop", async ({ page }) => {
   await page.goto("/#home");
+  await expect(
+    page.getByRole("button", { name: /Jump to/i, includeHidden: true }),
+  ).toHaveCount(0);
   await page.keyboard.press("Alt+j");
-  const jump = page.getByRole("dialog", { name: "Jump to" });
-  await expect(jump).toBeVisible();
-  await jump.getByRole("link", { name: /SafeDegrees/ }).click();
-  await expect(jump).toBeHidden();
-  await expect(page).toHaveURL(/#safe$/);
-  await expect(page.locator("#safe .project-role")).toBeInViewport();
-  await page.keyboard.press("Alt+j");
-  await page.keyboard.press("1");
-  await expect(page).toHaveURL(/#home$/);
+  await expect(page.getByRole("dialog", { name: "Jump to" })).toHaveCount(0);
   await expect(page.locator(".intro .availability strong")).toHaveText(
-    "Available for Internship (OJT)",
+    "Open for OJT",
   );
   await expect(page.locator(".project-copy .outcome")).toHaveCount(3);
 });
 
-test("mobile visitors can dismiss shortcuts back to the menu button", async ({
-  page,
-}) => {
+test("the landscape menu links directly to projects", async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
   await page.goto("/#home");
   const menu = page.locator(".menu");
   await menu.click();
-  const trigger = page.locator("#nav .jump-trigger");
-  await expect(trigger).toBeInViewport({ ratio: 1 });
-  await trigger.click();
-  await expect(page.getByRole("dialog", { name: "Jump to" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(menu).toBeFocused();
+  const projects = page
+    .getByRole("navigation", { name: "Main menu" })
+    .getByRole("link", { name: "Projects" });
+  await expect(projects).toBeInViewport({ ratio: 1 });
+  await projects.click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByRole("heading", { name: "Selected projects" }),
+  ).toBeInViewport();
 });
 
 test("chat suggests the section in view without changing a draft or answer", async ({
@@ -43,8 +40,6 @@ test("chat suggests the section in view without changing a draft or answer", asy
   await expect(chat.locator(".follow button")).toHaveCount(2);
   const draft = chat.getByRole("textbox");
   await draft.fill("What about");
-  await draft.press("Alt+j");
-  await expect(page.getByRole("dialog", { name: "Jump to" })).toHaveCount(0);
   await page
     .locator("#safe")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
@@ -109,7 +104,8 @@ test("the corner orb keeps controls clear while browsing", async ({ page }) => {
           ),
         ]
           .filter((node) => {
-            const r = node.getBoundingClientRect();
+            // The scrollable strip clips thumbnails outside its bounds.
+            const r = (node.closest(".thumbs") ?? node).getBoundingClientRect();
             return (
               r.width &&
               r.height &&

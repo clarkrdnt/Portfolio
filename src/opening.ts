@@ -116,9 +116,6 @@ function playOpening(manual: boolean) {
     },
     options,
   );
-  document
-    .getElementById("jump")
-    ?.addEventListener("beforetoggle", finish, options);
   window.addEventListener(
     "keydown",
     (event) => {

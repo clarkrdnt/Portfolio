@@ -44,7 +44,7 @@ export function setupMedia(gallery: HTMLElement) {
     count.textContent = `${index === last ? "Video" : "Image"} ${index + 1} of ${slides.length}`;
     gallery.classList.toggle("video-mode", index === last);
     watch.querySelector("span")!.textContent =
-      index === last ? "Back to photos" : "Watch explainer";
+      index === last ? "Back to photos" : "Watch demo";
   }
 
   const viewer = gallery.querySelector<HTMLElement>(".viewer")!;
@@ -96,10 +96,6 @@ export function setupMedia(gallery: HTMLElement) {
       /* Native controls remain available. */
     });
   }
-  const shortcut = gallery
-    .closest("article")
-    ?.querySelector<HTMLButtonElement>(".walkthrough");
-  if (shortcut) shortcut.onclick = playWalkthrough;
   watch.onclick = () => {
     if (index === last) {
       select(lastPhoto);

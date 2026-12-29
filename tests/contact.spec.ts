@@ -44,7 +44,7 @@ test("contact offers direct email, resume and profile links without a form", asy
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#contact");
-  const contact = page.getByRole("region", { name: /Let’s work together/i });
+  const contact = page.getByRole("region", { name: "Contact me" });
   await expect(contact).toBeInViewport();
   await expect(contact.locator("form")).toHaveCount(0);
   for (const [name, href] of [

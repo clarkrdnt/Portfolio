@@ -35,7 +35,7 @@ try {
   await page.getByRole("button", { name: "Skip intro" }).click();
   for (const name of ["AeroDrop", "SafeDegrees", "SynithAI"]) {
     const article = page.getByRole("article", { name });
-    await article.getByRole("button", { name: /Watch explainer/ }).click();
+    await article.getByRole("button", { name: /Watch demo/ }).click();
     await expect
       .poll(() => article.locator("video").evaluate((el) => el.readyState))
       .toBeGreaterThan(0);

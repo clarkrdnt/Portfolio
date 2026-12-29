@@ -351,12 +351,10 @@
   & .project-index nav,
   & .project-index a,
   & .caption span:last-child,
-  & .highlights strong,
   & .mobile-number,
   & .site-footer .brand {
     color: var(--ink);
   }
-  & .highlights,
   & .watch small,
   & .caption,
   & .colophon,
@@ -364,10 +362,8 @@
   & .signal-flow {
     color: var(--muted);
   }
-  & .feature,
   & .repo-date,
   & .content .project-role,
-  & .project-role span,
   & .bio h3:last-of-type + p,
   & .content .lead,
   & .reader .lead,
@@ -417,11 +413,7 @@
   & .content a:is(:hover, :focus-visible),
   & .site-footer a:hover,
   & .reader a:is(:hover, :focus-visible),
-  &
-    :is(.copy-hero, .walkthrough, .watch, .transcript summary):is(
-      :hover,
-      :focus-visible
-    ),
+  & :is(.copy-hero, .watch, .transcript summary):is(:hover, :focus-visible),
   & .project-index a:hover {
     color: #102d78;
   }

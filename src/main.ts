@@ -121,59 +121,21 @@ document.addEventListener("keydown", (e) => {
     menu.focus();
   }
 });
-const jump = document.querySelector<HTMLDialogElement>("#jump")!;
-function showJump() {
-  if (nav.classList.contains("open")) {
-    toggleMenu(false);
-    menu.focus({ preventScroll: true });
-  }
-  jump.showModal();
-}
-for (const button of document.querySelectorAll<HTMLButtonElement>(
-  ".jump-trigger",
-))
-  button.onclick = showJump;
 const profile = document.querySelector<HTMLDialogElement>("#profile")!;
 setupProfile(profile);
-for (const panel of [profile, jump]) {
-  for (const link of panel.querySelectorAll<HTMLAnchorElement>(
-    'a[href^="#"]',
-  )) {
-    link.onclick = (event) => {
-      if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)
-        return;
-      if (!panel.open) link.closest<HTMLElement>("[popover]")?.hidePopover();
-      else panel.close();
-      const target = document.getElementById(link.hash.slice(1))!;
-      target.tabIndex = -1;
-      target.focus({ preventScroll: true });
-    };
-  }
+for (const link of profile.querySelectorAll<HTMLAnchorElement>(
+  'a[href^="#"]',
+)) {
+  link.onclick = (event) => {
+    if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)
+      return;
+    if (!profile.open) link.closest<HTMLElement>("[popover]")?.hidePopover();
+    else profile.close();
+    const target = document.getElementById(link.hash.slice(1))!;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  };
 }
-document.addEventListener("keydown", (e) => {
-  if (
-    e.defaultPrevented ||
-    e.repeat ||
-    e.isComposing ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.shiftKey ||
-    (e.target instanceof Element &&
-      e.target.closest("input,textarea,select,[contenteditable]"))
-  )
-    return;
-  if (jump.open && !e.altKey && /^[1-8]$/.test(e.key)) {
-    e.preventDefault();
-    jump.querySelectorAll("a")[Number(e.key) - 1].click();
-  } else if (
-    e.altKey &&
-    e.code === "KeyJ" &&
-    !document.querySelector("dialog:modal")
-  ) {
-    e.preventDefault();
-    showJump();
-  }
-});
 
 const downloadFeedback =
   document.querySelector<HTMLElement>(".download-feedback")!;

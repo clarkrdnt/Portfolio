@@ -49,10 +49,9 @@ test("each project shows its source, live site and detailed case study", async (
   ]) {
     const project = page.getByRole("article", { name });
     const trigger = project.getByRole("button", { name: "Read case study" });
-    await expect(project.getByRole("link", { name: label })).toHaveAttribute(
-      "href",
-      site,
-    );
+    await expect(
+      project.getByRole("link", { name: label, exact: true }),
+    ).toHaveAttribute("href", site);
     await expect(project.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/" + repo,
@@ -71,9 +70,7 @@ test("galleries support keyboard arrows, direct selection, wraparound and logo",
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#projects");
   const aero = page.getByRole("group", { name: "AeroDrop gallery" });
-  await expect(
-    aero.getByText("Choosing a drop zone · Explainer still"),
-  ).toBeVisible();
+  await expect(aero.getByText("Choosing a drop zone")).toBeVisible();
   await aero.getByRole("button", { name: "Next image" }).click();
   await expect(
     aero.getByText("Our team presenting the capstone at UCLM"),
@@ -94,9 +91,7 @@ test("galleries support keyboard arrows, direct selection, wraparound and logo",
   await expect(safe.getByText("Image 3 of 8")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(safe.getByText("Image 4 of 8")).toBeVisible();
-  await safe
-    .getByRole("button", { name: "The working prototype at our demonstration" })
-    .click();
+  await safe.getByRole("button", { name: "Our working prototype" }).click();
   await safe.getByRole("button", { name: "Previous image" }).click();
   await expect(safe.getByText("Video 8 of 8")).toBeVisible();
   await safe.getByRole("button", { name: "Next image" }).click();
@@ -137,7 +132,7 @@ for (const name of ["AeroDrop", "SafeDegrees", "SynithAI"]) {
       const group = page.getByRole("group", { name: name + " gallery" });
       const video = group.locator("video");
       await expect(video).not.toHaveAttribute("src", /.+/);
-      await group.getByRole("button", { name: "Watch explainer" }).click();
+      await group.getByRole("button", { name: "Watch demo" }).click();
       await expect
         .poll(() => video.evaluate((el) => el.currentTime))
         .toBeGreaterThan(0);

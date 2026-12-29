@@ -195,20 +195,20 @@ for (const [project, seconds, source] of [
         { timeout: 1500 },
       );
       await expect(film).not.toHaveAttribute("src", /.+/);
-      const shortcut = card.getByRole("button", {
-        name: "Watch " + seconds + "s walkthrough",
-      });
-      await shortcut.press("Enter");
+      const watch = card.getByRole("button", { name: /Watch demo/ });
+      await expect(watch).toHaveCount(1);
+      await expect(watch).toContainText("0:" + seconds);
+      await watch.press("Enter");
       await expect(film).toBeFocused();
       await expect
         .poll(() => film.evaluate((v) => v.currentTime))
         .toBeGreaterThan(0);
-      await shortcut.click();
-      await expect(film).toBeFocused();
       await card.getByRole("button", { name: "Back to photos" }).click();
       await expect(film).toBeHidden();
       expect(await film.evaluate((v) => v.paused)).toBe(true);
       expect(requested).toBe(false);
+      await page.setViewportSize({ width: 320, height: 568 });
+      await expect(watch.getByText("0:" + seconds)).toBeVisible();
     },
   );
 }

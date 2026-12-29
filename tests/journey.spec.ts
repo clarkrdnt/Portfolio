@@ -28,6 +28,10 @@ test("scroll depth reverses, video stays level and motion can be disabled", asyn
   await expect(page.locator("#aero-study")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#aero .study")).toBeFocused();
+  // Focus returns before the case study finishes closing.
+  await page.waitForFunction(
+    () => !document.documentElement.matches(":active-view-transition"),
+  );
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(retreat).toBe(0);
   await page.getByRole("button", { name: "Motion on" }).click();

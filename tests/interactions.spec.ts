@@ -35,7 +35,7 @@ test("landscape gives the introduction room beside the disk", async ({
     timeout: 1500,
   });
   await expect(
-    page.getByText("Available for Internship (OJT) Software development & QA"),
+    page.getByText("Open for OJT Software development & QA"),
   ).toBeInViewport();
 });
 test("gallery zoom works and returns focus", async ({ page }) => {
@@ -72,7 +72,7 @@ test("touch drag on the photo changes slides without accidentally zooming", asyn
   const session = await context.newCDPSession(page);
   await session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
   const img = gallery.getByRole("img", {
-    name: "The working prototype at our demonstration",
+    name: "SafeDegrees prototype beside a laptop showing the dashboard",
   });
   // Exercise swiping independently of the amount of copy above the gallery.
   await img.scrollIntoViewIfNeeded();
