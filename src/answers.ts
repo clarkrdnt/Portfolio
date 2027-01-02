@@ -48,7 +48,7 @@ export const answers = {
     "contact",
   ],
   resume: [
-    "Clark’s two-page résumé covers his education, skills, project contributions and training.",
+    "Clark’s résumé covers his education, skills, project contributions and training.",
     "resume",
   ],
   approach: [
@@ -60,7 +60,7 @@ export const answers = {
     "about",
   ],
   languages: [
-    "Clark speaks Bisaya natively and lists basic English and Tagalog on his résumé.",
+    "Clark speaks Bisaya natively and lists basic English and Tagalog.",
     "resume",
   ],
   unknown: [

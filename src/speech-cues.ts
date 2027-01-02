@@ -100,10 +100,7 @@ export const cues: Record<SpokenTopic, Cue[]> = {
     [9.59, "wireless"],
     [11.28, "and cybersecurity"],
   ],
-  languages: [
-    [2.31, "and lists"],
-    [4.63, "on his"],
-  ],
+  languages: [[2.31, "and lists"]],
   ojt: [
     [0.86, "software development"],
     [2.38, "QA"],
@@ -114,9 +111,9 @@ export const cues: Record<SpokenTopic, Cue[]> = {
     [13.29, "dates and"],
   ],
   resume: [
-    [1.13, "covers"],
-    [2.9, "skills"],
-    [3.93, "project contributions"],
+    [0.66, "covers"],
+    [2.43, "skills"],
+    [3.46, "project contributions"],
   ],
   unknown: [
     [1.63, "in his"],
